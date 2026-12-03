@@ -4,6 +4,7 @@ import { t } from '../i18n/index.js';
 import { updateProfile, changePassword, passwordProblem, PHONE_RE, uploadPhoto, removePhoto, PHOTO_TYPES, PHOTO_MAX_MB } from '../auth.js';
 import Avatar from '../components/Avatar.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
+import ReceiptButton from '../components/ReceiptButton.jsx';
 import PasswordInput from '../components/PasswordInput.jsx';
 import { StarInput } from '../components/Stars.jsx';
 import { ReviewItem } from '../components/RoomDetailsModal.jsx';
@@ -49,8 +50,11 @@ function Bookings({ me, onGo }) {
           <span>{t('sum.total')} <strong>{money(d.total)}</strong></span>
           <span>{t('bk.payment')} {d.pay ? <StatusBadge status={d.pay.payment_status} /> : <strong>{t('bk.none')}</strong>}</span>
         </div>
-        {canCancel && (
-          <div><button type="button" className="btn btn-danger" onClick={() => onCancel(b.booking_id)}>{t('bk.cancel', { ref: ref(b.booking_id) })}</button></div>
+        {(canCancel || d.pay) && (
+          <div className="card-actions">
+            {d.pay && <ReceiptButton bookingId={b.booking_id} />}
+            {canCancel && <button type="button" className="btn btn-danger" onClick={() => onCancel(b.booking_id)}>{t('bk.cancel', { ref: ref(b.booking_id) })}</button>}
+          </div>
         )}
       </article>
     );

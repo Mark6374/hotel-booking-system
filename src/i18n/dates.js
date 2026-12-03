@@ -21,6 +21,13 @@ export function dateShort(iso) {
   return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
 }
 
+/* 3 Dec / 3 дек. / 3 жел. (chart axis labels) */
+export function dayMonth(iso) {
+  const d = utc(iso);
+  if (kk()) return d.getUTCDate() + ' ' + KK_MONTHS_SHORT[d.getUTCMonth()];
+  return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
+}
+
 /* December 2026 / декабрь 2026 г. / желтоқсан 2026 */
 export function monthYear(iso) {
   const d = utc(iso);

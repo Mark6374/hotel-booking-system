@@ -8,6 +8,7 @@ import StatusBadge from '../components/StatusBadge.jsx';
 import { toast } from '../toast.js';
 import { subscribeChat, getChat } from '../chat.js';
 import AdminChat from '../components/AdminChat.jsx';
+import StatsPanel from '../components/StatsPanel.jsx';
 
 const FILTERS = [
   { id: 'all', label: 'staff.f.all' },
@@ -24,7 +25,7 @@ export default function StaffPage({ headingRef, me, staffDates, setStaffDates })
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
-  const [tab, setTab] = useState('desk');          // 'desk' | 'chat'
+  const [tab, setTab] = useState('desk');          // 'desk' | 'stats' | 'chat'
   const chat = useSyncExternalStore(subscribeChat, getChat);
 
   const s = staffDates;
@@ -78,7 +79,7 @@ export default function StaffPage({ headingRef, me, staffDates, setStaffDates })
       </div>
 
       <div className="tabs" role="tablist" aria-label={t('nav.staff')}>
-        {[{ id: 'desk', label: t('staff.tabDesk') }, { id: 'chat', label: t('admin.s.chat'), badge: chat.unreadTotal }].map((x) => (
+        {[{ id: 'desk', label: t('staff.tabDesk') }, { id: 'stats', label: t('stats.tab') }, { id: 'chat', label: t('admin.s.chat'), badge: chat.unreadTotal }].map((x) => (
           <button key={x.id} type="button" role="tab" id={'staff-tab-' + x.id} aria-selected={tab === x.id}
             aria-controls={'staff-panel-' + x.id} className="tab" onClick={() => setTab(x.id)}>
             {x.label}
@@ -87,7 +88,11 @@ export default function StaffPage({ headingRef, me, staffDates, setStaffDates })
         ))}
       </div>
 
-      {tab === 'chat' ? (
+      {tab === 'stats' ? (
+        <div role="tabpanel" id="staff-panel-stats" aria-labelledby="staff-tab-stats" className="tab-panel">
+          <StatsPanel />
+        </div>
+      ) : tab === 'chat' ? (
         <div role="tabpanel" id="staff-panel-chat" aria-labelledby="staff-tab-chat" className="tab-panel">
           <AdminChat />
         </div>

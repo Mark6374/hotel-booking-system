@@ -1,6 +1,7 @@
 import { getDb, bookingDetails, fmtDate, money, ref } from '../db.js';
 import { t } from '../i18n/index.js';
 import StatusBadge from '../components/StatusBadge.jsx';
+import ReceiptButton from '../components/ReceiptButton.jsx';
 import { RenderLog } from './CheckoutPage.jsx';
 
 export default function ConfirmPage({ headingRef, result, email, onViewMine, onBookAgain }) {
@@ -29,6 +30,7 @@ export default function ConfirmPage({ headingRef, result, email, onViewMine, onB
       </div>
       <div className="actions">
         <button type="button" className="btn btn-primary" onClick={onViewMine}>{t('confirm.toMine')}</button>
+        {d.pay && <ReceiptButton bookingId={b.booking_id} />}
         <button type="button" className="btn btn-ghost" onClick={onBookAgain}>{t('confirm.again')}</button>
       </div>
     </>
