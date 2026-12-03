@@ -4,7 +4,9 @@
 
 Juniper Court is one hotel's own booking site and front-desk tool: a guest finds a free room, books and pays in one step, and staff run rooms, bookings, payments and reviews in one place, with no platform commission.
 
-Contents: [Overview](#overview) · [Stakeholders](#stakeholders) · [User evidence](#user-evidence) · [Requirements](#requirements) · [Priorities](#priorities) · [Process model](#process-model) · [Acceptance criteria](#acceptance-criteria) · [Acceptance tests](#acceptance-tests) · [Decisions log](#decisions-log) · [Risks](#risks-and-risk-decisions) · [Rollout plan](#rollout-plan)
+**Status: built and merged.** 10 of 11 project objectives are fully delivered (testing is partly) and 18 of 19 functional requirements run on the main branch; 208 backend tests pass. Before the defence, three claimed deliverables must still be added to the repository (Docker file, load test, CI) and the December features need website tests.
+
+Contents: [Overview](#overview) · [Delivery status](#delivery-status) · [Stakeholders](#stakeholders) · [User evidence](#user-evidence) · [Requirements](#requirements) · [Priorities](#priorities) · [Process model](#process-model) · [Acceptance criteria](#acceptance-criteria) · [Acceptance tests](#acceptance-tests) · [Decisions log](#decisions-log) · [Risks](#risks-and-risk-decisions) · [Rollout plan](#rollout-plan)
 
 ## Overview
 
@@ -22,6 +24,47 @@ Contents: [Overview](#overview) · [Stakeholders](#stakeholders) · [User eviden
 | AI assistant | Groq API (or Anthropic API), read-only tools over the database |
 
 Requirement IDs (FR-xx, NFR-xx) link the sections together.
+
+## Delivery status
+
+Every feature objective from the project brief is met in code; what remains is test and deployment evidence in the repository, not features.
+
+| # | Objective ([aim-and-objectives.md](aim-and-objectives.md)) | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Normalized MySQL database with rules that refuse wrong data | Done | backend/db/02, 05; DB-10 … DB-27 |
+| 2 | Search free rooms; room details, photos, reviews | Done | FR-01, FR-02; UI-01 … UI-08 |
+| 3 | Booking, rooms and payment in one transaction | Done | FR-03; DB-25 … DB-27; UI-15 … UI-19 |
+| 4 | Each role only its own rights | Done | API-01 … API-03; test_privacy_and_phone |
+| 5 | Staff: check-in/out, rooms in repair, support chat, statistics | Done | FR-07, FR-10, FR-16 |
+| 6 | Admin: accounts, prices, reviews published only after approval | Done | FR-08, FR-17; test_admin, test_reviews |
+| 7 | Account protection: hashing, lock after 5 tries, rate limits, reset by e-mail | Done | NFR-02; UI-27 … UI-42 |
+| 8 | EN, RU, KK; dark theme; mobile layout | Done | NFR-04; i18n check: 0 problems |
+| 9 | PDF receipt after payment | Done | FR-05; checked by hand |
+| 10 | Tests and test reports | Partly | 208 backend, 42 website, 27 database, 5 API tests pass; no website tests for December features; load test not in the repository |
+| 11 | AI assistant 24/7 (text or voice) and what guests ask, for the admin | Done | FR-11 … FR-15; test_assistant, test_new_features |
+
+**Success criteria.** No double booking: met (transaction, triggers, DB-25). Staff see every booking and payment in one place: met. A guest books and pays in under 2 minutes: not yet measured; time it at the rehearsal.
+
+### Delivery history
+
+| When | What reached the main branch |
+| --- | --- |
+| 4 Dec | Nearby places list kept in git (PR #4); AI assistant section in the Django admin menu (PR #3) |
+| 3 Dec | Review photos, favourites, voice input, nearby places, 👍/👎 and AI statistics (PR #2); staff statistics and PDF receipts; password reset fix; README and project documents |
+| 27 Nov | AI assistant in the chat (PR #1); failed-login notice; staff answer the support chat |
+| 26 Nov | English, Russian, Kazakh; support chat, profile photos, review moderation |
+| 19–20 Nov | Reviews, availability calendar, dark theme, notifications; login lock |
+| 13 Nov | Role-based pages; React site connected to the Django + MySQL backend; password reset; test fixes |
+| 6 Nov | Django + MySQL design and plan; real room photos |
+| 5 Nov | First prototype (plain JavaScript), then rewritten in React |
+
+### Before the defence
+
+- [ ] Merge the pull request with this pack and the survey file (docs/business-analysis)
+- [ ] Commit the Docker file (24B032040) and the load test with its results (24B032041), or remove them from the README team table
+- [ ] Add CI that runs the backend tests on every pull request (24B032041)
+- [ ] Add website tests for review photos, favourites, the AI chat, receipts and staff statistics (24B032036)
+- [ ] Rehearse from a clean clone with the rollout checklist, timing one booking (NFR-01)
 
 ## Stakeholders
 
@@ -106,14 +149,14 @@ Travellers are unhappy with how they book today and want a direct, transparent h
 
 | ID | Requirement | Measure | Status |
 | --- | --- | --- | --- |
-| NFR-01 | Fast booking | A guest books and pays in under 2 minutes | Done |
+| NFR-01 | Fast booking | A guest books and pays in under 2 minutes | Not measured yet |
 | NFR-02 | Account security | Hashed passwords; 5 wrong passwords lock the account for 15 min; rate limits; notice about failed logins | Done |
 | NFR-03 | Data integrity | No double booking, no more guests than capacity, no past check-in: refused by the API transaction and by database triggers | Done |
 | NFR-04 | Usability | EN, RU, KK; mobile layout without horizontal scrolling; light and dark theme | Done |
 | NFR-05 | Privacy | A guest sees only her own data; review photos stripped of GPS; AI log stores no account or IP | Done |
-| NFR-06 | Performance | 50–60 users per minute without errors (load test) | Done |
+| NFR-06 | Performance | 50–60 users per minute without errors (load test) | Not in the repository (no load test or results committed) |
 | NFR-07 | Resilience | Without an AI key the assistant answers 503 and the rest of the site works | Done |
-| NFR-08 | Quality | Backend unit tests, UI tests and API checks pass before every merge | Done (208 backend tests) |
+| NFR-08 | Quality | Backend unit tests, UI tests and API checks pass before every merge | Partly: 208 backend tests pass, run by hand; no CI yet |
 
 The role and access matrix (8 functions × Visitor / Guest / Admin, Nov 2026) planned MFA before the admin page. The current Django build protects admin with passwords, the login lock and rate limits; MFA stays a planned control (see Risks).
 
@@ -209,20 +252,23 @@ All automated suites pass on the current main branch; the December features are 
 | FR-02 | UI-06; review list and rating summary tests | Pass |
 | FR-03 | UI-15 … UI-19; DB-25 … DB-27; booking transaction tests | Pass |
 | FR-04 | UI-09 … UI-14; password reset and login lock tests | Pass |
-| FR-05 | UI-20, UI-21; cancel and refund tests; receipt checked manually | Pass |
+| FR-05 | UI-20, UI-21; cancel and refund tests; PDF receipt checked by hand | Pass (receipt manual) |
+| FR-06 | Availability calendar checked by hand | Manual only |
 | FR-07 | UI-22 … UI-25 | Pass |
 | FR-08 | test_reviews (moderation, one review per stay); test_new_features: photo upload, 3-photo limit, back to Pending, files deleted | Pass |
 | FR-09 | test_new_features: save, remove, private to the owner | Pass |
 | FR-10 | test_chat, test_chat_socket | Pass |
 | FR-11 | test_assistant (fake model, real availability) | Pass |
-| FR-12 | Manual: Chrome, RU and EN | Pass (manual) |
+| FR-12 | Chrome, RU and EN, checked by hand | Manual only |
 | FR-13 | test_new_features: only listed and active places; export / load of the list | Pass |
 | FR-14, FR-15 | test_new_features: signed rating token, admin-only statistics, no account or IP stored, topic classifier | Pass |
+| FR-16 | Staff statistics checked by hand with demo data | Manual only |
 | FR-17 | UI-26; test_admin | Pass |
+| FR-18 | test_photos (profile photo); test_frontend_api: profile and password change | Pass |
 | NFR-02 | UI-27 … UI-42; test_login_lock, test_security_notice | Pass |
 | NFR-05 | API-01 … API-03; test_privacy_and_phone | Pass |
 
-**Gap to close before the final demo.** Add website tests for review photos, favourites and the AI chat (rating buttons, the microphone shown only where supported).
+**Gap to close before the defence.** Four requirements are checked only by hand (FR-06, FR-12, FR-16 and the receipt in FR-05), and the website suite has no tests for review photos, favourites or the AI chat. A load test (NFR-06) and CI (NFR-08) are listed in the README but are not in the repository.
 
 ## Decisions log
 
@@ -247,26 +293,30 @@ The decisions that shape the system, newest first; each names what was rejected 
 
 ## Risks and risk decisions
 
-The original top risk, a frontend not connected to the backend, is closed; the open risks now are about setup on a new machine, a broken commit reaching main, and the AI giving wrong answers.
+With the system built, the risks left are about the defence: deliverables named in the README but missing from the repository, and a demo that fails on the day.
 
 | ID | Risk | Likelihood | Impact | Decision | Response | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R-01 | A machine runs new code without the new SQL scripts (pages fail with error 500) | High | High | Mitigate | Scripts 04–15 safe to re-run; run order in README; rollout checklist below | PM / analyst | Open (happened 3 Dec, fixed) |
-| R-02 | A commit breaks main (as e6a0326 broke password reset) | Medium | High | Mitigate | Changes only through pull requests; all backend tests run before merge; CI | Database / CI/CD | Open |
-| R-03 | The AI assistant gives a wrong or invented answer | Medium | Medium | Mitigate | Read-only tools, facts only from the database and the hotel's lists, 👎 answers reviewed weekly | PM / analyst | Open |
+| R-13 | The README lists a Docker file, a load test and CI/CD, but none is in the repository; reviewers find a gap | High | High | Mitigate | Commit them with results, or correct the README team table, before the defence | 24B032040, 24B032041 | Open |
+| R-11 | Demo fails on the defence day (wrong port, old server still running, missing AI key, scripts not run) | Medium | High | Mitigate | Rehearse from a clean clone with the rollout checklist; screenshots as a fallback | PM / analyst | Open |
+| R-14 | December features break without anyone noticing (no website tests for them) | Medium | Medium | Mitigate | Add website tests; until then, run the smoke check before every demo | Testing | Open |
+| R-02 | A commit breaks main (as e6a0326 broke password reset) | Medium | High | Mitigate | Changes only through pull requests (PR #1 … #4 so far); backend tests run by hand before merge; CI still missing | 24B032041 | Open |
+| R-03 | The AI assistant gives a wrong or invented answer | Medium | Medium | Mitigate | Read-only tools, facts only from the database and the hotel's lists (17 nearby places), 👎 answers reviewed weekly | PM / analyst | Mitigated |
+| R-05 | Account takeover, especially an admin account | Low | High | Mitigate now, MFA later | Hashed passwords, lock after 5 tries, rate limits, failed-login notice; MFA for admin after Week 15 | Security | Accepted for this release |
+| R-07 | Personal data typed into the AI chat is kept too long | Medium | Medium | Mitigate | No account or IP stored; `prune_assistant_log --days 180` monthly | Backend | Mitigated |
 | R-04 | Groq free-plan limit or outage | Medium | Low | Accept | Assistant answers 503, Support tab still works; Anthropic key as a fallback | PM / analyst | Accepted |
-| R-05 | Account takeover, especially an admin account | Low | High | Mitigate now, MFA later | Hashed passwords, lock after 5 tries, rate limits, failed-login notice; MFA for admin planned | Security | Open |
-| R-06 | Personal data seen by the wrong user | Low | High | Mitigate | Role checks on every API; API-01 … 03 and privacy tests in every run | Testing | Closed (fixed 13 Nov) |
-| R-07 | Personal data typed into the AI chat is kept too long | Medium | Medium | Mitigate | No account or IP stored; `prune_assistant_log --days 180` monthly | Backend | Open |
-| R-08 | Abusive or private photos in reviews | Low | Medium | Mitigate | Admin approval before publishing; EXIF/GPS removed; 3 photos max | Admin | Closed |
-| R-09 | Double booking under simultaneous payments | Low | High | Avoid | Rooms locked inside one transaction; database triggers refuse overlaps | Backend | Closed |
+| R-12 | Payment is simulated, so a real hotel cannot go live (72% of surveyed travellers call local payment very important) | High | Medium | Accept (scope) | Won't for this release; Kaspi QR is the first item after Week 15 | PM / analyst | Accepted |
+| R-01 | A machine runs new code without the new SQL scripts (error 500) | — | High | Mitigate | Run order in README; all scripts safe to re-run; ran cleanly on a second machine on 3 Dec | PM / analyst | Closed |
+| R-06 | Personal data seen by the wrong user | — | High | Mitigate | Role checks on every API; API-01 … 03 and privacy tests in every run | Testing | Closed |
+| R-08 | Abusive or private photos in reviews | — | Medium | Mitigate | Admin approval before publishing; EXIF/GPS removed; 3 photos max | Admin | Closed |
+| R-09 | Double booking under simultaneous payments | — | High | Avoid | Rooms locked inside one transaction; database triggers refuse overlaps | Backend | Closed |
 | R-10 | Frontend and backend not integrated by Week 15 | — | High | Avoid | Single Django API used by the React site | Frontend | Closed |
-| R-11 | Demo fails on the defence day (wrong port, old server, missing key) | Medium | High | Mitigate | Rehearse from a clean clone with the rollout checklist; screenshots as a fallback | PM / analyst | Open |
-| R-12 | Payment is simulated, so a real hotel cannot go live | High | Medium | Accept (scope) | Recorded as Won't for this release; Kaspi QR is the next step | PM / analyst | Accepted |
 
 ## Rollout plan
 
 A release goes out only when all automated tests pass and the checklist below works on a clean machine; if anything fails, main is reverted to the last good commit.
+
+**Release status.** Every feature is on the main branch (last commit 35533cf, 4 Dec). The release was run on a second machine (MacBook, MySQL 8) on 3–4 Dec: scripts 07–15, admin groups, login, AI assistant and nearby places all worked after the steps below.
 
 **Release steps**
 
@@ -290,3 +340,10 @@ A release goes out only when all automated tests pass and the checklist below wo
 **Rollback.** Revert the merge commit on main (`git revert`) and restart both servers. The new SQL scripts only add tables and columns, so the previous code keeps working on the newer database; no data is lost.
 
 **After release.** Each week: read the answers rated 👎 and add missing facts; run `prune_assistant_log --days 180` monthly; log finished work in the Notion task board.
+
+**After Week 15 (backlog, in order).**
+
+1. Real payment with Kaspi QR (FR-19): the strongest survey demand.
+2. MFA for admin and staff accounts (R-05).
+3. CI on every pull request and website tests for the December features (R-02, R-14).
+4. Flexible check-in hours and day-use stays, asked for in the survey.
