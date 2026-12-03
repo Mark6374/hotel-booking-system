@@ -1,0 +1,273 @@
+# Business analysis pack
+
+**Author:** 23B070994 (Meruyert Adiletkyzy) — project manager, business and system analyst · **As of:** 4 Dec 2026
+
+Juniper Court is one hotel's own booking site and front-desk tool: a guest finds a free room, books and pays in one step, and staff run rooms, bookings, payments and reviews in one place, with no platform commission.
+
+Contents: [Overview](#overview) · [Stakeholders](#stakeholders) · [User evidence](#user-evidence) · [Requirements](#requirements) · [Priorities](#priorities) · [Process model](#process-model) · [Acceptance criteria](#acceptance-criteria) · [Acceptance tests](#acceptance-tests) · [Decisions log](#decisions-log) · [Risks](#risks-and-risk-decisions) · [Rollout plan](#rollout-plan)
+
+## Overview
+
+**Problem.** A small hotel takes bookings by phone, messengers and a spreadsheet. The same room can be sold twice, guests cannot see free rooms without calling, and the owner counts revenue by hand.
+
+**Scope for Week 15.** A working, demonstrable system for one hotel: search, booking with simulated payment, cancellation, front desk, admin panel, reviews, support chat with an AI assistant, three languages (EN, RU, KK).
+
+**Out of scope.** Real bank payments, more than one hotel, a mobile app, sync with Booking.com.
+
+| Layer | Technology |
+| --- | --- |
+| Website | React 18 + Vite |
+| API | Django 6 + Django REST framework, Django Channels for chat |
+| Database | MySQL 8, normalized to 3NF, triggers for business rules |
+| AI assistant | Groq API (or Anthropic API), read-only tools over the database |
+
+Requirement IDs (FR-xx, NFR-xx) link the sections together.
+
+## Stakeholders
+
+The hotel owner and the course instructor decide what counts as done; guests and staff decide whether the system is actually used.
+
+| Stakeholder | Interest | Influence | How we engage |
+| --- | --- | --- | --- |
+| Hotel owner / administrator | No double booking, revenue and occupancy without manual counting, no platform commission, own guest data | High | Admin panel with statistics; risk register and decisions log shared |
+| Front-desk staff | All bookings in one place, fast check-in and check-out, close a room for repair, answer chat | Medium | Front desk page and Django admin designed around their daily tasks |
+| Guests (local and foreign) | See free rooms and prices, book and pay in under 2 minutes, cancel online, answers in their language | Medium | Customer Development survey; AI assistant ratings; checks in EN, RU, KK |
+| Course instructor (Basics of Information Systems) | Working, demonstrable system by Week 15, documentation, test evidence, individual contributions | High | Weekly status checks; tasks with owners in Notion; this pack and test reports |
+| Development team (6 students) | Clear requirements and priorities, no rework, fair split of work | Medium | Notion task board, GitHub pull requests, role and access matrix |
+| External services (Groq API, e-mail, simulated bank) | Correct API use, keys kept secret | Low | Keys only in `backend/.env`; the site works without the AI key |
+
+**Team roles.** Project manager, business and system analyst: 23B070994. Frontend: 24B031748. Backend: 24B032103. Testing and use cases: 24B032036. Frontend–backend connection and security: 24B032040. Database, load test, CI/CD: 24B032041.
+
+## User evidence
+
+The requirements rest on a Customer Development survey of travellers (Google Forms, 9–11 Nov 2026) and, since December, on what guests ask the AI assistant inside the product.
+
+| Source | When | What it told us | Requirements it drives |
+| --- | --- | --- | --- |
+| Customer Development survey (Google Forms) | 9–11 Nov 2026 | Travellers' pain points, the channels they book through, payment preferences and what an MVP must include | FR-01–FR-06, NFR-01, NFR-04 |
+| Executive summary of the survey | 11 Nov 2026 | Pain points validated; each turned into a requirement with a MoSCoW priority and a KPI | Requirements, Priorities |
+| User flow for the MVP | 12 Nov 2026 | Four stages: search → room locked in one transaction → payment (Kaspi QR as the target method) → after booking | FR-02, FR-03, FR-05 |
+| [Competitor and SWOT analysis](competitors-and-swot.md) | Nov 2026 | Platforms take a commission and keep the guest relationship; template sites cannot show free rooms | Scope, positioning |
+| AI assistant log and 👍/👎 ratings | from 3 Dec 2026 | Live view of what guests ask most (topics, top 10 questions) and which answers fail | FR-14, FR-15 |
+| Test reports (Weeks 12–13) | 13 Nov – Dec 2026 | Defects found by role-based testing: personal data leak, weak phone validation, missing business rules | NFR-02, NFR-03, FR-08 |
+
+**Open question.** The survey's headline numbers (respondents, share preferring online booking, share preferring Kaspi) are in the Notion task board and should be copied here.
+
+**How evidence keeps flowing.** The admin's AI assistant section shows topics and answers rated 👎. A topic that keeps failing becomes a new fact in the hotel's list or a new requirement.
+
+## Requirements
+
+19 functional and 8 non-functional requirements; 18 of the 19 functional ones are in the current build.
+
+### Functional requirements
+
+| ID | Requirement | Actor | Status |
+| --- | --- | --- | --- |
+| FR-01 | Search free rooms by check-in, check-out and number of guests | Visitor | Done |
+| FR-02 | View room type details: photos, capacity, price, reviews and rating | Visitor | Done |
+| FR-03 | Book one or several rooms and pay in one step; booking, rooms and payment saved in one transaction | Guest | Done |
+| FR-04 | Sign up, log in, reset a forgotten password by e-mail | Visitor | Done |
+| FR-05 | My account: see upcoming and past bookings, cancel a confirmed booking with refund, download a PDF receipt | Guest | Done |
+| FR-06 | Availability calendar: see which dates have free rooms before choosing | Visitor | Done |
+| FR-07 | Front desk: all bookings with filters, check in, check out, close or reopen a room | Staff | Done |
+| FR-08 | Write one review per completed stay (1–5 stars, comment, up to 3 photos); published only after admin approval | Guest, Admin | Done |
+| FR-09 | Save favourite room types with a heart and find them in My account | Guest | Done |
+| FR-10 | Live support chat between a guest and the front office | Guest, Staff | Done |
+| FR-11 | AI assistant answers hotel questions and picks a free room from real availability | Visitor | Done |
+| FR-12 | Ask the AI assistant by voice (EN, RU, KK) | Visitor | Done |
+| FR-13 | AI assistant recommends places nearby only from the list the hotel keeps | Visitor, Admin | Done |
+| FR-14 | Rate each AI answer 👍 / 👎 | Visitor | Done |
+| FR-15 | Admin sees AI statistics: topics, top questions, answers rated 👎 | Admin | Done |
+| FR-16 | Staff statistics: revenue, average payment, occupancy, bookings by status | Staff | Done |
+| FR-17 | Admin manages accounts and roles, room prices, demo data | Admin | Done |
+| FR-18 | Profile: edit name and phone, profile photo, change password | Guest | Done |
+| FR-19 | Real online payment (Kaspi QR or bank card) | Guest | Not in build (simulated) |
+
+### Non-functional requirements
+
+| ID | Requirement | Measure | Status |
+| --- | --- | --- | --- |
+| NFR-01 | Fast booking | A guest books and pays in under 2 minutes | Done |
+| NFR-02 | Account security | Hashed passwords; 5 wrong passwords lock the account for 15 min; rate limits; notice about failed logins | Done |
+| NFR-03 | Data integrity | No double booking, no more guests than capacity, no past check-in: refused by the API transaction and by database triggers | Done |
+| NFR-04 | Usability | EN, RU, KK; mobile layout without horizontal scrolling; light and dark theme | Done |
+| NFR-05 | Privacy | A guest sees only her own data; review photos stripped of GPS; AI log stores no account or IP | Done |
+| NFR-06 | Performance | 50–60 users per minute without errors (load test) | Done |
+| NFR-07 | Resilience | Without an AI key the assistant answers 503 and the rest of the site works | Done |
+| NFR-08 | Quality | Backend unit tests, UI tests and API checks pass before every merge | Done (208 backend tests) |
+
+The role and access matrix (8 functions × Visitor / Guest / Admin, Nov 2026) planned MFA before the admin page. The current Django build protects admin with passwords, the login lock and rate limits; MFA stays a planned control (see Risks).
+
+## Priorities
+
+The booking core is Must; everything that helps guests decide or helps staff work faster is Should or Could; real payment is Won't for this release.
+
+| Priority | Requirements | Why |
+| --- | --- | --- |
+| Must | FR-01, FR-02, FR-03, FR-04, FR-05, FR-07, FR-17, NFR-02, NFR-03 | Without them a guest cannot book safely and the hotel cannot run the front desk; double booking is the problem the project exists to remove |
+| Should | FR-06, FR-08, FR-10, FR-11, FR-16, FR-18, NFR-01, NFR-04, NFR-05 | Survey pain points: guests want to see availability and others' experience before paying; staff need statistics; foreign guests need EN |
+| Could | FR-09, FR-12, FR-13, FR-14, FR-15, NFR-06, NFR-07, NFR-08 | Raise conversion and show where the assistant fails, but the hotel works without them |
+| Won't (this release) | FR-19 real payment, MFA for admin, multi-hotel, Booking.com sync | Need a bank contract or more time than Week 15 allows; recorded as next steps |
+
+**Rule for new requests.** A new idea enters as Could unless it fixes a defect in a Must, or user evidence (survey, 👎 answers) shows it blocks booking. The analyst decides with the team at the weekly status check.
+
+## Process model
+
+**As-is (before the system).** The guest phones or messages the hotel; the administrator checks a paper or Excel list, confirms by message and takes payment on arrival. Nothing stops the same room being promised twice, and nobody sees free rooms or revenue at a glance.
+
+**To-be (the system).** The guest books online; the system re-checks the rooms inside the payment transaction, so a booking either fully exists or does not exist at all.
+
+```mermaid
+flowchart LR
+    subgraph Guest
+        A[Search dates] --> B[Pick rooms] --> C[Log in / sign up] --> D[Pay]
+    end
+    subgraph System
+        S[Show free rooms]
+        Q{Still free<br/>and paid?<br/><i>one transaction</i>}
+        OK[[Save booking HB-xxxx]]
+        R[Roll back: nothing saved]
+    end
+    subgraph FD [Front desk]
+        CI[Check in] --> CO[Check out]
+    end
+    A --> S --> B
+    D --> Q
+    Q -- yes --> OK -- arrival day --> CI
+    Q -- no --> R -- choose other rooms --> B
+    CO -. stay completed: guest can review .-> B
+```
+
+If another guest takes the room or the bank declines the card between search and payment, everything rolls back and the guest picks again; staff only ever see bookings that are paid.
+
+**Supporting processes.**
+
+1. Cancellation: a guest cancels a Confirmed booking before check-in; the payment becomes Refunded.
+2. Review: after check-out the stay appears under Rate your stays; the review (and its photos) waits as Pending until an admin publishes or hides it.
+3. Support: a question goes to the AI assistant first; anything it cannot answer goes to the Support tab, where staff reply live.
+4. Room repair: staff close a room; it disappears from search until reopened.
+
+## Acceptance criteria
+
+A requirement is accepted when every scenario below holds on the demo data in all three languages.
+
+| Req. | Given | When | Then |
+| --- | --- | --- | --- |
+| FR-01 | Dates in the future, check-out after check-in, 1–10 guests | The visitor searches | Only room types with at least one free, open room are offered, with free count and total price |
+| FR-01 | Check-in in the past or check-out not after check-in | The visitor searches | A field error is shown; no results |
+| FR-03 | A logged-in guest picked rooms that are free | She pays with a valid card | One booking HB-xxxx with its rooms and a Paid payment is saved and shown |
+| FR-03 | Another guest booked the same room a moment earlier | She pays | Nothing is saved, the message names the taken room, she can pick again |
+| FR-03 | The bank declines the card | She pays | Nothing is saved; no room is blocked without payment |
+| FR-04 | An account with that e-mail exists | The visitor asks for a reset | The same answer is shown as for an unknown e-mail; the link works once, for 1 hour |
+| FR-05 | A Confirmed booking before check-in | The guest cancels it | Status Cancelled, payment Refunded, the room is free again |
+| FR-07 | A Confirmed booking for today | Staff press Check in, later Check out | Status moves Confirmed → CheckedIn → Completed; no other order is accepted |
+| FR-08 | A Completed stay not yet reviewed | The guest submits 1–5 stars, a comment and up to 3 photos | The review is Pending and not public until an admin publishes it; a 4th photo is refused |
+| FR-08 | No completed stay in that room | The guest tries to review | Refused: review only after a finished stay |
+| FR-09 | A visitor hearted 2 room types | She logs in | Both appear in My account → Favourites, also on her other devices |
+| FR-11 | Free rooms exist for the dates | A guest asks: 2 people, 10–13 Dec, need a desk | The answer names a free matching type with price per night and total, plus a Book button |
+| FR-12 | Chrome, Edge or Safari, microphone allowed | The guest speaks a question | The words appear in the box in the site's language; nothing is sent until she presses Send |
+| FR-13 | The hotel listed places nearby | A guest asks where to eat | Only listed places are named, with walking time; with no match the assistant says it does not know |
+| FR-14 / FR-15 | A guest rated an answer 👎 | The admin opens AI assistant statistics | The answer and its question appear under answers rated 👎; no account or IP is shown |
+| NFR-02 | 5 wrong passwords in a row | A 6th login attempt | The account is locked for 15 minutes; the owner sees a notice after the next login |
+| NFR-05 | Guest A is logged in | She requests guest or payment lists | She gets only her own rows; a visitor gets none |
+
+## Acceptance tests
+
+All automated suites pass on the current main branch; the December features are covered by backend tests and a manual browser check, but not yet by website (UI) tests.
+
+| Suite | Tests | Result | Where |
+| --- | --- | --- | --- |
+| Backend unit and API tests (Django) | 208 | 208 pass | `backend/booking/test_*.py` |
+| Website tests (Playwright) | 42 (UI-01 … UI-42) | 42 pass (Week 13) | `testing/run-ui-tests.cjs` |
+| Database tests (MySQL) | 27 (DB-01 … DB-27) | 27 pass | `testing/database-tests.sql` |
+| API checks (curl) | 5 (API-01 … API-05) | 5 pass | `testing/api-checks.sh` |
+
+### Traceability: requirement → test
+
+| Req. | Automated tests | Status |
+| --- | --- | --- |
+| FR-01 | UI-01 … UI-05, UI-07, UI-08; DB-09; assistant search tests | Pass |
+| FR-02 | UI-06; review list and rating summary tests | Pass |
+| FR-03 | UI-15 … UI-19; DB-25 … DB-27; booking transaction tests | Pass |
+| FR-04 | UI-09 … UI-14; password reset and login lock tests | Pass |
+| FR-05 | UI-20, UI-21; cancel and refund tests; receipt checked manually | Pass |
+| FR-07 | UI-22 … UI-25 | Pass |
+| FR-08 | test_reviews (moderation, one review per stay); test_new_features: photo upload, 3-photo limit, back to Pending, files deleted | Pass |
+| FR-09 | test_new_features: save, remove, private to the owner | Pass |
+| FR-10 | test_chat, test_chat_socket | Pass |
+| FR-11 | test_assistant (fake model, real availability) | Pass |
+| FR-12 | Manual: Chrome, RU and EN | Pass (manual) |
+| FR-13 | test_new_features: only listed and active places; export / load of the list | Pass |
+| FR-14, FR-15 | test_new_features: signed rating token, admin-only statistics, no account or IP stored, topic classifier | Pass |
+| FR-17 | UI-26; test_admin | Pass |
+| NFR-02 | UI-27 … UI-42; test_login_lock, test_security_notice | Pass |
+| NFR-05 | API-01 … API-03; test_privacy_and_phone | Pass |
+
+**Gap to close before the final demo.** Add website tests for review photos, favourites and the AI chat (rating buttons, the microphone shown only where supported).
+
+## Decisions log
+
+The decisions that shape the system, newest first; each names what was rejected so the reason stays visible.
+
+| Date | Decision | Why | Rejected alternative |
+| --- | --- | --- | --- |
+| 4 Dec 2026 | Keep the nearby places list in git (`backend/db/nearby_places.json`, export / load commands) | Every team member and the demo machine get the same list with one command | Each person types the places by hand |
+| 3 Dec 2026 | Keep the browser-made PDF receipt (pdfmake) and drop a second, server-made voucher | One clear button per booking; the receipt already covers EN, RU, KK | Two PDF buttons doing almost the same |
+| 3 Dec 2026 | AI log stores only question, answer and topic; rating uses a signed token | Admin learns what is asked without seeing who asked | Store account and IP with each question |
+| 3 Dec 2026 | Review photos are moderated like text, re-encoded, EXIF/GPS removed, max 3 | Stops spam and leaking a guest's location | Publish photos at once |
+| 3 Dec 2026 | Voice input via the browser's speech recognition | Free, no audio reaches our server, works in Chrome, Edge, Safari | Send audio to a paid speech API |
+| 3 Dec 2026 | Assistant names nearby places only from the hotel's own list | A language model invents cafes and bus numbers; the hotel answers for what it recommends | Let the model answer from general knowledge |
+| 27 Nov 2026 | AI assistant on the Groq free plan, read-only tools over the database | Costs nothing for the course; real availability; it cannot book or see guest data | Paid model; giving the model booking rights |
+| 20 Nov 2026 | Lock an account for 15 min after 5 wrong passwords | Blocks password guessing without a support process | CAPTCHA (needs a third-party service) |
+| Nov 2026 | Reviews only after a completed stay and only after admin approval | Verified stays, no fake or rude reviews on the site | Open reviews for anyone |
+| Nov 2026 | Backend on Django + MySQL with triggers for business rules | One framework for API, admin panel and chat; the database itself refuses double booking | Node.js + PostgreSQL prototype from early November |
+| 12 Nov 2026 | Target payment Kaspi QR; simulated in this release | Survey: local payment preference; a real bank contract is out of course scope | Only card payment |
+| 4 Nov 2026 | Three roles: guest, staff, admin, each with its own pages | Least privilege; matches the role and access matrix | One admin role for all hotel staff |
+| 3 Nov 2026 | Save booking, rooms and payment in one transaction | A room is never taken without payment and never sold twice | Save the booking first, payment later |
+| 1 Nov 2026 | Prioritise with MoSCoW | Fixed Week 15 deadline: protect the booking core first | Build features in the order they come |
+
+## Risks and risk decisions
+
+The original top risk, a frontend not connected to the backend, is closed; the open risks now are about setup on a new machine, a broken commit reaching main, and the AI giving wrong answers.
+
+| ID | Risk | Likelihood | Impact | Decision | Response | Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R-01 | A machine runs new code without the new SQL scripts (pages fail with error 500) | High | High | Mitigate | Scripts 04–15 safe to re-run; run order in README; rollout checklist below | PM / analyst | Open (happened 3 Dec, fixed) |
+| R-02 | A commit breaks main (as e6a0326 broke password reset) | Medium | High | Mitigate | Changes only through pull requests; all backend tests run before merge; CI | Database / CI/CD | Open |
+| R-03 | The AI assistant gives a wrong or invented answer | Medium | Medium | Mitigate | Read-only tools, facts only from the database and the hotel's lists, 👎 answers reviewed weekly | PM / analyst | Open |
+| R-04 | Groq free-plan limit or outage | Medium | Low | Accept | Assistant answers 503, Support tab still works; Anthropic key as a fallback | PM / analyst | Accepted |
+| R-05 | Account takeover, especially an admin account | Low | High | Mitigate now, MFA later | Hashed passwords, lock after 5 tries, rate limits, failed-login notice; MFA for admin planned | Security | Open |
+| R-06 | Personal data seen by the wrong user | Low | High | Mitigate | Role checks on every API; API-01 … 03 and privacy tests in every run | Testing | Closed (fixed 13 Nov) |
+| R-07 | Personal data typed into the AI chat is kept too long | Medium | Medium | Mitigate | No account or IP stored; `prune_assistant_log --days 180` monthly | Backend | Open |
+| R-08 | Abusive or private photos in reviews | Low | Medium | Mitigate | Admin approval before publishing; EXIF/GPS removed; 3 photos max | Admin | Closed |
+| R-09 | Double booking under simultaneous payments | Low | High | Avoid | Rooms locked inside one transaction; database triggers refuse overlaps | Backend | Closed |
+| R-10 | Frontend and backend not integrated by Week 15 | — | High | Avoid | Single Django API used by the React site | Frontend | Closed |
+| R-11 | Demo fails on the defence day (wrong port, old server, missing key) | Medium | High | Mitigate | Rehearse from a clean clone with the rollout checklist; screenshots as a fallback | PM / analyst | Open |
+| R-12 | Payment is simulated, so a real hotel cannot go live | High | Medium | Accept (scope) | Recorded as Won't for this release; Kaspi QR is the next step | PM / analyst | Accepted |
+
+## Rollout plan
+
+A release goes out only when all automated tests pass and the checklist below works on a clean machine; if anything fails, main is reverted to the last good commit.
+
+**Release steps**
+
+1. Merge through a pull request; the backend test suite (208 tests) and the i18n check pass.
+2. Update the code: `git pull`.
+3. Database: run the SQL scripts in order, 02 → 04 … 15 (all except 02 are safe to re-run), then `python manage.py migrate` and `python manage.py setup_admin_groups`.
+4. Data: `seed_demo` and `seed_roles` for a demo machine only; `load_nearby_places` everywhere.
+5. Settings: `backend/.env` holds the MySQL user and password and `GROQ_API_KEY`; never committed.
+6. Start: `python manage.py runserver` (port 8000 must be free) and `npm install` + `npm run dev` (port 5173).
+7. Smoke check (below), then tell the team in the chat that the release is live.
+
+**Smoke check (10 minutes, go / no-go)**
+
+- [ ] Visitor searches 10–13 Dec and sees free rooms in EN, RU, KK
+- [ ] Guest books and pays; booking appears in My account with a PDF receipt
+- [ ] Staff log in without errors, check the booking in and out
+- [ ] Guest writes a review with a photo; admin publishes it
+- [ ] AI assistant answers a room question and a nearby-places question; 👎 appears in admin statistics
+- [ ] A wrong password 5 times locks the account
+
+**Rollback.** Revert the merge commit on main (`git revert`) and restart both servers. The new SQL scripts only add tables and columns, so the previous code keeps working on the newer database; no data is lost.
+
+**After release.** Each week: read the answers rated 👎 and add missing facts; run `prune_assistant_log --days 180` monthly; log finished work in the Notion task board.
