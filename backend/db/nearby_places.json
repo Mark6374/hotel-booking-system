@@ -1,0 +1,172 @@
+[
+  {
+    "name": "Ascension Cathedral",
+    "category": "attraction",
+    "description": "Wooden Orthodox cathedral (1907) inside Panfilov Park. Free entry, modest clothing.",
+    "address": "",
+    "walk_minutes": 13,
+    "distance_m": 1000,
+    "is_active": true,
+    "sort_order": 10
+  },
+  {
+    "name": "Вознесенский собоp",
+    "category": "attraction",
+    "description": "Деревянный православный собор начала XX века в парке Панфиловцев. Вход свободный, при посещении нужна скромная одежда.",
+    "address": "Толе би 65",
+    "walk_minutes": 11,
+    "distance_m": 1200,
+    "is_active": true,
+    "sort_order": 11
+  },
+  {
+    "name": "Банкомат Halyk Bank",
+    "category": "bank",
+    "description": "Банкомат для снятия наличных в тенге. Принимает карты Visa и Mastercard.",
+    "address": "Сатпаева 23",
+    "walk_minutes": 4,
+    "distance_m": 150,
+    "is_active": true,
+    "sort_order": 2
+  },
+  {
+    "name": "Urbo Coffee",
+    "category": "cafe",
+    "description": "Кофейня, работает 24/7, средний чек 3000 тенге",
+    "address": "Сатпаева 122",
+    "walk_minutes": 15,
+    "distance_m": 800,
+    "is_active": true,
+    "sort_order": 5
+  },
+  {
+    "name": "Courtyard café (demo)",
+    "category": "cafe",
+    "description": "Demo entry: coffee and breakfast from 8:00. Replace with a real place in the admin.",
+    "address": "",
+    "walk_minutes": 2,
+    "distance_m": 120,
+    "is_active": true,
+    "sort_order": 10
+  },
+  {
+    "name": "Арбат (улица Жибек Жолы)",
+    "category": "park",
+    "description": "Пешеходная улица в центре: уличные музыканты, художники, сувенирные лавки и кафе. Приятно погулять вечером.",
+    "address": "",
+    "walk_minutes": 12,
+    "distance_m": 1200,
+    "is_active": true,
+    "sort_order": 5
+  },
+  {
+    "name": "Panfilov Park",
+    "category": "park",
+    "description": "Large green park with the Ascension Cathedral in the middle. Good for a morning walk.",
+    "address": "",
+    "walk_minutes": 12,
+    "distance_m": 950,
+    "is_active": true,
+    "sort_order": 10
+  },
+  {
+    "name": "Парк 28 гвардейцев-панфиловцев",
+    "category": "park",
+    "description": "Большой зелёный парк в центре города, хорошо подходит для утренней прогулки. Внутри — Вознесенский собор и мемориал.",
+    "address": "Толе би 67",
+    "walk_minutes": 17,
+    "distance_m": 1300,
+    "is_active": true,
+    "sort_order": 13
+  },
+  {
+    "name": "Центральная аптека",
+    "category": "pharmacy",
+    "description": "Ближайшая аптека. Если нужна помощь ночью, обратитесь на ресепшен.",
+    "address": "Сатпаева 32",
+    "walk_minutes": 3,
+    "distance_m": 100,
+    "is_active": true,
+    "sort_order": 1
+  },
+  {
+    "name": "Kaganat",
+    "category": "restaurant",
+    "description": "Недорогое кафе с казахской и узбекской кухней: плов, лагман, самса, манты. Быстро и сытно, подходит для обеда.",
+    "address": "Сатпаева 44",
+    "walk_minutes": 6,
+    "distance_m": 250,
+    "is_active": true,
+    "sort_order": 2
+  },
+  {
+    "name": "Navat",
+    "category": "restaurant",
+    "description": "Казахская кухня: бешбармак, баурсаки, чай. Средний чек около 5000 ₸",
+    "address": "Сатпаева 66",
+    "walk_minutes": 8,
+    "distance_m": 600,
+    "is_active": true,
+    "sort_order": 10
+  },
+  {
+    "name": "Rumi",
+    "category": "restaurant",
+    "description": "Ресторан узбекской и восточной кухни: плов, шашлык, лепёшки из тандыра. Красивый интерьер, подходит для ужина",
+    "address": "Толе би 69",
+    "walk_minutes": 10,
+    "distance_m": null,
+    "is_active": true,
+    "sort_order": 100
+  },
+  {
+    "name": "Green Bazaar",
+    "category": "shop",
+    "description": "Covered market: dried fruit, nuts, spices, local food.",
+    "address": "",
+    "walk_minutes": 15,
+    "distance_m": 1200,
+    "is_active": true,
+    "sort_order": 10
+  },
+  {
+    "name": "Зелёный базар",
+    "category": "shop",
+    "description": "Крытый рынок: сухофрукты, орехи, специи, мёд, местные продукты. Хорошее место для сувениров из еды.",
+    "address": "Шевченко 13",
+    "walk_minutes": 15,
+    "distance_m": 1300,
+    "is_active": true,
+    "sort_order": 14
+  },
+  {
+    "name": "Метро «Алмалы»",
+    "category": "transport",
+    "description": "Ближайшая станция метро. Проезд оплачивается транспортной картой Onay, её можно купить в кассе станции.",
+    "address": "",
+    "walk_minutes": 5,
+    "distance_m": 300,
+    "is_active": true,
+    "sort_order": 6
+  },
+  {
+    "name": "Almaly metro station",
+    "category": "transport",
+    "description": "Almaty metro. Fares are paid with an Onay transport card.",
+    "address": "",
+    "walk_minutes": 7,
+    "distance_m": 550,
+    "is_active": true,
+    "sort_order": 14
+  },
+  {
+    "name": "Taxi",
+    "category": "transport",
+    "description": "The front desk calls a taxi 24/7.",
+    "address": "",
+    "walk_minutes": 0,
+    "distance_m": null,
+    "is_active": true,
+    "sort_order": 20
+  }
+]
