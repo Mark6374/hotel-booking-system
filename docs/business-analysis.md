@@ -40,18 +40,35 @@ The hotel owner and the course instructor decide what counts as done; guests and
 
 ## User evidence
 
-The requirements rest on a Customer Development survey of travellers (Google Forms, 9–11 Nov 2026) and, since December, on what guests ask the AI assistant inside the product.
+The requirements rest on a Customer Development survey of travellers (Google Forms, 10–12 Nov 2026, 25 respondents) and, since December, on what guests ask the AI assistant inside the product.
 
 | Source | When | What it told us | Requirements it drives |
 | --- | --- | --- | --- |
-| Customer Development survey (Google Forms) | 9–11 Nov 2026 | Travellers' pain points, the channels they book through, payment preferences and what an MVP must include | FR-01–FR-06, NFR-01, NFR-04 |
+| Customer Development survey (Google Forms) | 10–12 Nov 2026 | Travellers' pain points, the channels they book through, payment preferences and what an MVP must include | FR-01–FR-06, NFR-01, NFR-04 |
 | Executive summary of the survey | 11 Nov 2026 | Pain points validated; each turned into a requirement with a MoSCoW priority and a KPI | Requirements, Priorities |
 | User flow for the MVP | 12 Nov 2026 | Four stages: search → room locked in one transaction → payment (Kaspi QR as the target method) → after booking | FR-02, FR-03, FR-05 |
 | [Competitor and SWOT analysis](competitors-and-swot.md) | Nov 2026 | Platforms take a commission and keep the guest relationship; template sites cannot show free rooms | Scope, positioning |
 | AI assistant log and 👍/👎 ratings | from 3 Dec 2026 | Live view of what guests ask most (topics, top 10 questions) and which answers fail | FR-14, FR-15 |
 | Test reports (Weeks 12–13) | 13 Nov – Dec 2026 | Defects found by role-based testing: personal data leak, weak phone validation, missing business rules | NFR-02, NFR-03, FR-08 |
 
-**Open question.** The survey's headline numbers (respondents, share preferring online booking, share preferring Kaspi) are in the Notion task board and should be copied here.
+### Survey results (n = 25)
+
+Travellers are unhappy with how they book today and want a direct, transparent hotel site: 22 of 25 are interested and 21 would use it.
+
+| Finding | Result | What it means for the system |
+| --- | --- | --- |
+| How they book today | 16 of 25 (64%) through aggregators (Booking.com, Ostrovok); 7 directly by Instagram/WhatsApp, phone or the hotel site | Aggregators are the habit to beat: our site must be as quick and clear (FR-01, FR-03, NFR-01) |
+| Satisfaction with booking today | 2.84 out of 5; 23 of 25 rate it 3 or lower | Room to win with a simpler flow |
+| Interest in a direct, transparent platform | 22 of 25 (88%) very or rather interested | Confirms the direct-booking idea |
+| Would use the new system | 21 of 25 (84%) definitely or rather; 1 would not | Target adoption for the MVP |
+| Local payment (Kaspi QR, Apple Pay) | 18 of 25 (72%) very important, 7 rather important, none unimportant | Strongest gap in the current build: real payment (FR-19) is Won't for this release |
+| Instant confirmation and free cancellation | 17 of 25 (68%) very important, 7 rather important | Instant booking with real availability (FR-03, FR-11) and online cancel with refund (FR-05) |
+| Typical budget per night | 25,000–45,000 ₸ for 11 of 25 (44%); 45,000–75,000 ₸ for 7 | Price levels for the demo room types |
+| Who answered | Almaty 14, Astana 6, Shymkent 2, other cities 3; most aged 26–35 (10) | Local guests first, so RU and KK matter as much as EN (NFR-04) |
+
+**Pain points named most often** (open answers, one per respondent): hidden fees or a higher price than booking directly; waiting hours for a manager to confirm a room; strict or unclear cancellation; fake ratings and outdated photos; missing receipts for business trips; clumsy hotel sites on mobile. Each one maps to a requirement: final price shown before payment (FR-01, FR-03), instant confirmation (FR-03), online cancel (FR-05), verified-stay reviews with photos (FR-08), PDF receipt (FR-05), mobile layout (NFR-04).
+
+**Most wanted feature:** a transparent final price (3 respondents), then e-receipts and online check-in, verified guest photos and reviews, one-click Kaspi payment (2 each).
 
 **How evidence keeps flowing.** The admin's AI assistant section shows topics and answers rated 👎. A topic that keeps failing becomes a new fact in the hotel's list or a new requirement.
 
