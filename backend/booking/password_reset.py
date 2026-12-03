@@ -1,4 +1,19 @@
+"""Forgot-password flow for the React frontend.
+
+1. POST /api/auth/password-reset/          {email}
+   Always answers the same way, so nobody can test which emails have accounts.
+   For an active account with a password it emails a link to
+   FRONTEND_URL/#reset?token=...  (no SMTP configured -> printed in the runserver console).
+   The email is sent in a background thread, so response time does not reveal
+   whether the account exists. With DEBUG on, the token is also returned as
+   `debug_token` so the demo works without email.
+
+2. POST /api/auth/password-reset/confirm/  {token, new_password}
+   The token is signed, valid for 1 hour, and tied to the current password hash,
+   so it stops working once it has been used (or the password changed another way).
+"""
 import hashlib
+import logging
 import threading
 
 from django.conf import settings
@@ -15,14 +30,16 @@ from . import login_lock
 from .models import Guest
 from .roles import role_info
 
+logger = logging.getLogger(__name__)
+
 RESET_SALT = 'hotel_api.password_reset'
-RESET_MAX_AGE = 60 * 60
+RESET_MAX_AGE = 60 * 60  # 1 hour
 SENT = 'If an account with that email exists, we sent a link to reset the password. It works for 1 hour.'
 FROM_EMAIL = getattr(settings, 'DEFAULT_FROM_EMAIL', 'no-reply@junipercourt.example')
 
 
 class PasswordResetThrottle(AnonRateThrottle):
-    scope = 'password_reset'   # set DEFAULT_THROTTLE_RATES['password_reset'] = '5/hour'
+    scope = 'password_reset'  # rate in settings.REST_FRAMEWORK['DEFAULT_THROTTLE_RATES']
 
 
 def _fingerprint(guest):
@@ -67,7 +84,13 @@ def _send_reset_email(first_name, email, link):
             FROM_EMAIL, [email], connection=_mail_connection(),
         )
     except Exception:
-        pass  # log it; never let mail errors change the response
+        # Never let mail errors change the response, but do record them.
+        logger.exception('Could not send the password reset email to %s', email)
+
+
+def _in_background(func, *args):
+    """Run func in a daemon thread. Tests patch this to run it at once."""
+    threading.Thread(target=func, args=args, daemon=True).start()
 
 
 class PasswordResetRequestView(APIView):
@@ -87,11 +110,27 @@ class PasswordResetRequestView(APIView):
             base = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173').rstrip('/')
             # Send off the request thread: SMTP latency no longer blocks the
             # response, and response time no longer reveals whether the account exists.
-            threading.Thread(
-                target=_send_reset_email,
-                args=(guest.first_name, guest.email, f'{base}/#reset?token={token}'),
-                daemon=True,
-            ).start()
+            _in_background(_send_reset_email, guest.first_name, guest.email, f'{base}/#reset?token={token}')
             if settings.DEBUG:
                 body['debug_token'] = token
         return Response(body)
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        token = request.data.get('token') or ''
+        new = request.data.get('new_password') or ''
+        guest = guest_from_reset_token(token)
+        if guest is None:
+            return Response({'detail': 'This reset link is invalid, expired or already used. Ask for a new one.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if len(new) < 8 or new.isdigit():
+            return Response({'detail': 'Use at least 8 characters, not only digits.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        guest.set_password(new)
+        guest.save(update_fields=['password'])
+        login_lock.clear(guest)  # the owner proved who they are: unlock at once
+        return Response({'detail': 'Password changed. You can log in with the new password.'})

@@ -1,4 +1,5 @@
 import datetime
+from unittest import mock
 
 from django.db import connection
 from django.test import TransactionTestCase, override_settings
@@ -131,7 +132,10 @@ class FrontendApiTests(TransactionTestCase):
     # ---- forgot password (booking/password_reset.py)
 
     def reset_request(self, email):
-        return self.api().post('/api/auth/password-reset/', {'email': email}, format='json')
+        # The email is normally sent in a background thread; send it at once here
+        # so the test can look at mail.outbox right after the request.
+        with mock.patch('booking.password_reset._in_background', lambda func, *args: func(*args)):
+            return self.api().post('/api/auth/password-reset/', {'email': email}, format='json')
 
     @override_settings(DEBUG=True)
     def test_password_reset_flow(self):
