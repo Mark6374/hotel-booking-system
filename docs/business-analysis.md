@@ -44,7 +44,7 @@ The requirements rest on a Customer Development survey of travellers (Google For
 
 | Source | When | What it told us | Requirements it drives |
 | --- | --- | --- | --- |
-| Customer Development survey (Google Forms) | 10–12 Nov 2026 | Travellers' pain points, the channels they book through, payment preferences and what an MVP must include | FR-01–FR-06, NFR-01, NFR-04 |
+| [Customer Development survey](custdev-survey.xlsx) (Google Forms) | 10–12 Nov 2026 | Travellers' pain points, the channels they book through, payment preferences and what an MVP must include | FR-01–FR-06, NFR-01, NFR-04 |
 | Executive summary of the survey | 11 Nov 2026 | Pain points validated; each turned into a requirement with a MoSCoW priority and a KPI | Requirements, Priorities |
 | User flow for the MVP | 12 Nov 2026 | Four stages: search → room locked in one transaction → payment (Kaspi QR as the target method) → after booking | FR-02, FR-03, FR-05 |
 | [Competitor and SWOT analysis](competitors-and-swot.md) | Nov 2026 | Platforms take a commission and keep the guest relationship; template sites cannot show free rooms | Scope, positioning |
@@ -52,6 +52,8 @@ The requirements rest on a Customer Development survey of travellers (Google For
 | Test reports (Weeks 12–13) | 13 Nov – Dec 2026 | Defects found by role-based testing: personal data leak, weak phone validation, missing business rules | NFR-02, NFR-03, FR-08 |
 
 ### Survey results (n = 25)
+
+All answers, the summary and the pain point → requirement mapping: [custdev-survey.xlsx](custdev-survey.xlsx).
 
 Travellers are unhappy with how they book today and want a direct, transparent hotel site: 22 of 25 are interested and 21 would use it.
 
