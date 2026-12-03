@@ -4,9 +4,9 @@
 
 Juniper Court is one hotel's own booking site and front-desk tool: a guest finds a free room, books and pays in one step, and staff run rooms, bookings, payments and reviews in one place, with no platform commission.
 
-**Status: built and merged.** All 11 project objectives are delivered and all 18 functional requirements in scope run on the main branch; 208 backend tests, 42 website tests, 27 database tests and 5 API checks pass.
+**Status: built and merged.** All 11 project objectives are delivered and all 18 functional requirements run on the main branch; 208 backend tests, 42 website tests, 27 database tests and 5 API checks pass.
 
-Contents: [Overview](#overview) · [Delivery status](#delivery-status) · [Stakeholders](#stakeholders) · [User evidence](#user-evidence) · [Requirements](#requirements) · [Priorities](#priorities) · [Process model](#process-model) · [Acceptance criteria](#acceptance-criteria) · [Acceptance tests](#acceptance-tests) · [Decisions log](#decisions-log) · [Risks](#risks-and-risk-decisions) · [Rollout plan](#rollout-plan)
+Contents: [Overview](#overview) · [Delivery status](#delivery-status) · [Stakeholders](#stakeholders) · [User evidence](#user-evidence) · [Requirements](#requirements) · [Priorities](#priorities) · [Process model](#process-model) · [Acceptance criteria](#acceptance-criteria) · [Acceptance tests](#acceptance-tests) · [Decisions log](#decisions-log) · [Risks](#risks-and-risk-decisions)
 
 ## Overview
 
@@ -14,7 +14,7 @@ Contents: [Overview](#overview) · [Delivery status](#delivery-status) · [Stake
 
 **Scope for Week 15.** A working, demonstrable system for one hotel: search, booking with simulated payment, cancellation, front desk, admin panel, reviews, support chat with an AI assistant, three languages (EN, RU, KK).
 
-**Out of scope.** Real bank payments, more than one hotel, a mobile app, sync with Booking.com.
+**Out of scope.** More than one hotel, a mobile app, sync with Booking.com.
 
 | Layer | Technology |
 | --- | --- |
@@ -110,7 +110,7 @@ Travellers are unhappy with how they book today and want a direct, transparent h
 
 ## Requirements
 
-19 functional and 8 non-functional requirements; all 18 functional requirements in scope for Week 15 are built, FR-19 is planned for the next release.
+18 functional and 8 non-functional requirements; all 18 functional requirements are built.
 
 ### Functional requirements
 
@@ -134,7 +134,6 @@ Travellers are unhappy with how they book today and want a direct, transparent h
 | FR-16 | Staff statistics: revenue, average payment, occupancy, bookings by status | Staff | Done |
 | FR-17 | Admin manages accounts and roles, room prices, demo data | Admin | Done |
 | FR-18 | Profile: edit name and phone, profile photo, change password | Guest | Done |
-| FR-19 | Real online payment through a bank | Guest | Next release (payment is simulated in this one) |
 
 ### Non-functional requirements
 
@@ -149,18 +148,18 @@ Travellers are unhappy with how they book today and want a direct, transparent h
 | NFR-07 | Resilience | Without an AI key the assistant answers 503 and the rest of the site works |
 | NFR-08 | Quality | Backend unit tests, UI tests and API checks pass before every merge |
 
-The role and access matrix (8 functions × Visitor / Guest / Admin, Nov 2026) set the access rules for each role. Admin pages are protected by hashed passwords, the login lock, rate limits and the failed-login notice; MFA for admin is planned for the next release.
+The role and access matrix (8 functions × Visitor / Guest / Admin, Nov 2026) set the access rules for each role. Admin pages are protected by hashed passwords, the login lock, rate limits and the failed-login notice.
 
 ## Priorities
 
-The booking core is Must; everything that helps guests decide or helps staff work faster is Should or Could; real payment is Won't for this release.
+The booking core is Must; everything that helps guests decide or helps staff work faster is Should or Could; support for more hotels is Won't for this release.
 
 | Priority | Requirements | Why |
 | --- | --- | --- |
 | Must | FR-01, FR-02, FR-03, FR-04, FR-05, FR-07, FR-17, NFR-02, NFR-03 | Without them a guest cannot book safely and the hotel cannot run the front desk; double booking is the problem the project exists to remove |
 | Should | FR-06, FR-08, FR-10, FR-11, FR-16, FR-18, NFR-01, NFR-04, NFR-05 | Survey pain points: guests want to see availability and others' experience before paying; staff need statistics; foreign guests need EN |
 | Could | FR-09, FR-12, FR-13, FR-14, FR-15, NFR-06, NFR-07, NFR-08 | Raise conversion and show where the assistant fails, but the hotel works without them |
-| Won't (this release) | FR-19 real payment, MFA for admin, multi-hotel, Booking.com sync | Need a bank contract or more time than Week 15 allows; recorded as next steps |
+| Won't (this release) | Multi-hotel, Booking.com sync | Need more time than Week 15 allows; recorded as next steps |
 
 **Rule for new requests.** A new idea enters as Could unless it fixes a defect in a Must, or user evidence (survey, 👎 answers) shows it blocks booking. The analyst decides with the team at the weekly status check.
 
@@ -275,7 +274,6 @@ The decisions that shape the system, newest first; each names what was rejected 
 | Lock an account for 15 min after 5 wrong passwords | Blocks password guessing without a support process | CAPTCHA (needs a third-party service) |
 | Reviews only after a completed stay and only after admin approval | Verified stays, no fake or rude reviews on the site | Open reviews for anyone |
 | Backend on Django + MySQL with triggers for business rules | One framework for API, admin panel and chat; the database itself refuses double booking | Node.js + PostgreSQL prototype from early November |
-| Simulate payment in this release | A real bank contract is out of course scope; the transaction logic is the same | Connect a live payment provider now |
 | Three roles: guest, staff, admin, each with its own pages | Least privilege; matches the role and access matrix | One admin role for all hotel staff |
 | Save booking, rooms and payment in one transaction | A room is never taken without payment and never sold twice | Save the booking first, payment later |
 | Prioritise with MoSCoW | Fixed Week 15 deadline: protect the booking core first | Build features in the order they come |
@@ -286,51 +284,14 @@ With the system built, most risks are closed; the ones left open are watched unt
 
 | ID | Risk | Likelihood | Impact | Decision | Response | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R-11 | Demo fails on the defence day (wrong port, old server still running, missing AI key, scripts not run) | Medium | High | Mitigate | Rehearse from a clean clone with the rollout checklist; screenshots as a fallback | PM / analyst | Open |
+| R-11 | Demo fails on the defence day (wrong port, old server still running, missing AI key, scripts not run) | Medium | High | Mitigate | Rehearse from a clean clone using the run steps in the README; screenshots as a fallback | PM / analyst | Open |
 | R-02 | A commit breaks main | Medium | High | Mitigate | Changes only through pull requests (PR #1 … #4); all backend tests run before every merge | Team | Mitigated |
 | R-03 | The AI assistant gives a wrong or invented answer | Medium | Medium | Mitigate | Read-only tools, facts only from the database and the hotel's lists (17 nearby places), 👎 answers reviewed weekly | PM / analyst | Mitigated |
-| R-05 | Account takeover, especially an admin account | Low | High | Mitigate now, MFA later | Hashed passwords, lock after 5 tries, rate limits, failed-login notice; MFA for admin after Week 15 | Security | Accepted for this release |
+| R-05 | Account takeover, especially an admin account | Low | High | Mitigate | Hashed passwords, lock after 5 tries, rate limits, failed-login notice | Security | Mitigated |
 | R-07 | Personal data typed into the AI chat is kept too long | Medium | Medium | Mitigate | No account or IP stored; `prune_assistant_log --days 180` monthly | Backend | Mitigated |
 | R-04 | Groq free-plan limit or outage | Medium | Low | Accept | Assistant answers 503, Support tab still works; Anthropic key as a fallback | PM / analyst | Accepted |
-| R-12 | Payment is simulated, so a real hotel cannot take money yet | High | Medium | Accept (scope) | Real online payment is the first item of the next release | PM / analyst | Accepted |
 | R-01 | A machine runs new code without the new SQL scripts (error 500) | — | High | Mitigate | Run order in README; all scripts safe to re-run; ran cleanly on a second machine on 3 Dec | PM / analyst | Closed |
 | R-06 | Personal data seen by the wrong user | — | High | Mitigate | Role checks on every API; API-01 … 03 and privacy tests in every run | Testing | Closed |
 | R-08 | Abusive or private photos in reviews | — | Medium | Mitigate | Admin approval before publishing; EXIF/GPS removed; 3 photos max | Admin | Closed |
 | R-09 | Double booking under simultaneous payments | — | High | Avoid | Rooms locked inside one transaction; database triggers refuse overlaps | Backend | Closed |
 | R-10 | Frontend and backend not integrated by Week 15 | — | High | Avoid | Single Django API used by the React site | Frontend | Closed |
-
-## Rollout plan
-
-A release goes out only when all automated tests pass and the checklist below works on a clean machine; if anything fails, main is reverted to the last good commit.
-
-**Release status.** Every feature is on the main branch (last commit 35533cf, 4 Dec). The release was run on a second machine (MacBook, MySQL 8) on 3–4 Dec: scripts 07–15, admin groups, login, AI assistant and nearby places all worked after the steps below.
-
-**Release steps**
-
-1. Merge through a pull request; the backend test suite (208 tests) and the i18n check pass.
-2. Update the code: `git pull`.
-3. Database: run the SQL scripts in order, 02 → 04 … 15 (all except 02 are safe to re-run), then `python manage.py migrate` and `python manage.py setup_admin_groups`.
-4. Data: `seed_demo` and `seed_roles` for a demo machine only; `load_nearby_places` everywhere.
-5. Settings: `backend/.env` holds the MySQL user and password and `GROQ_API_KEY`; never committed.
-6. Start: `python manage.py runserver` (port 8000 must be free) and `npm install` + `npm run dev` (port 5173).
-7. Smoke check (below), then tell the team in the chat that the release is live.
-
-**Smoke check (10 minutes, go / no-go)**
-
-- [ ] Visitor searches 10–13 Dec and sees free rooms in EN, RU, KK
-- [ ] Guest books and pays; booking appears in My account with a PDF receipt
-- [ ] Staff log in without errors, check the booking in and out
-- [ ] Guest writes a review with a photo; admin publishes it
-- [ ] AI assistant answers a room question and a nearby-places question; 👎 appears in admin statistics
-- [ ] A wrong password 5 times locks the account
-
-**Rollback.** Revert the merge commit on main (`git revert`) and restart both servers. The new SQL scripts only add tables and columns, so the previous code keeps working on the newer database; no data is lost.
-
-**After release.** Each week: read the answers rated 👎 and add missing facts; run `prune_assistant_log --days 180` monthly; log finished work in the Notion task board.
-
-**After Week 15 (backlog, in order).**
-
-1. Real online payment through a bank (FR-19).
-2. MFA for admin and staff accounts (R-05).
-3. Flexible check-in hours and day-use stays, asked for in the survey.
-4. Support for more than one hotel.

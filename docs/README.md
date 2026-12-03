@@ -10,7 +10,7 @@ The project's business and system analysis: why the system is built, for whom, w
 | 2 | [Competitor analysis and SWOT](competitors-and-swot.md) | Who else solves the problem, why the hotel needs its own system, and the strategy that follows |
 | 3 | [Use-case diagram](use-case-diagram.md) | Who uses the system and what each role can do, with use case → requirement mapping |
 | 4 | [ER diagram](er-diagram.md) | How the data is stored and which rules the database itself enforces |
-| 5 | [Business analysis pack](business-analysis.md) | Stakeholders, user evidence, requirements, priorities, process model, acceptance criteria and tests, decisions, risks, rollout |
+| 5 | [Business analysis pack](business-analysis.md) | Stakeholders, user evidence, requirements, priorities, process model, acceptance criteria and tests, decisions, risks |
 | 6 | [Customer Development survey](custdev-survey.xlsx) | 25 answers, summary, pain points mapped to requirements |
 
 Detailed use cases with steps: [testing/use-cases.md](../testing/use-cases.md). Test cases and reports: [testing/](../testing/).
