@@ -6,7 +6,7 @@ Django users, separate from the website's guest accounts (`guest` table).
 ## First-time setup
 ```bash
 pip install -r requirements.txt
-mysql -u root -p < db/02_normalized_schema.sql      # then 04, 05, 06 (in this order)
+mysql -u root -p < db/02_normalized_schema.sql      # then 04, 05, 06 ... 15 (in this order)
 python manage.py migrate                            # admin users, sessions, audit log tables
 python manage.py createsuperuser
 python manage.py setup_admin_groups                 # Front desk, Review moderators, Managers (safe to repeat)
@@ -25,14 +25,17 @@ Give people their rights in Admin -> Users -> Groups (tick *Staff status*, pick 
 * **Room reviews** (moderation): read, filter by status / stars / room / type, *Hide* and *Publish*. Guest words are
   never edited. **Guests**: name, phone, role; the password hash is never shown. **Guest roles**: staff / admin /
   blocked accounts of the website.
+* **Nearby places**: cafes, transport, sights near the hotel. The AI assistant recommends only these.
+* **Assistant answers** (read only): what guests asked the AI assistant, topic and 👍 / 👎 (no names, no IP).
+* Review pages show the **photos** a guest attached.
 * **Log entries** (superuser): who changed what and when.
 * Nothing with history can be deleted from the admin.
 
 | Group | Can do |
 |---|---|
-| Front desk | view bookings and payments, check in / out / cancel, open / close rooms, add and edit guests |
+| Front desk | view bookings and payments, check in / out / cancel, open / close rooms, add and edit guests, edit nearby places |
 | Review moderators | hide / publish reviews, view rooms and guests |
-| Managers | Front desk + moderation + edit room types and prices |
+| Managers | Front desk + moderation + edit room types and prices + delete nearby places, read assistant answers |
 | superuser | everything, including roles, users and the audit log |
 
 ## Production checklist

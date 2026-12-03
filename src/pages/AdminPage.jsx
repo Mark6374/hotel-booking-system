@@ -9,6 +9,7 @@ import { subscribeChat, getChat } from '../chat.js';
 import { allReviews } from '../reviews.js';
 import AdminReviews from '../components/AdminReviews.jsx';
 import AdminChat from '../components/AdminChat.jsx';
+import AdminAssistant from '../components/AdminAssistant.jsx';
 import Avatar from '../components/Avatar.jsx';
 
 const SECTIONS = [
@@ -16,6 +17,7 @@ const SECTIONS = [
   { id: 'users', label: 'admin.s.users' },
   { id: 'reviews', label: 'admin.s.reviews' },
   { id: 'chat', label: 'admin.s.chat' },
+  { id: 'ai', label: 'admin.s.ai' },
   { id: 'prices', label: 'admin.s.prices' },
   { id: 'data', label: 'admin.s.data' }
 ];
@@ -333,6 +335,7 @@ export default function AdminPage({ headingRef, me }) {
         {section === 'users' && <Users me={me} />}
         {section === 'reviews' && <AdminReviews onCount={setPending} />}
         {section === 'chat' && <AdminChat />}
+        {section === 'ai' && <AdminAssistant />}
         {section === 'prices' && <Prices />}
         {section === 'data' && <Data />}
       </div>

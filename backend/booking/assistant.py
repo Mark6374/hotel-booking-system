@@ -8,9 +8,11 @@ Every fact comes from here:
   * HOTEL_FACTS below           - address, front desk, cancellation rules (edit them here);
   * the room_type / room tables  - room types, capacity, prices, descriptions;
   * the booking / booking_room tables - which rooms are taken on which dates
-    (the SAME overlap check as CreateBookingView in frontend_api.py).
+    (the SAME overlap check as CreateBookingView in frontend_api.py);
+  * the nearby_place table      - cafes, transport, sights near the hotel, kept by the hotel
+    in the Django admin (nearby.py).
 
-The model gets three read-only tools (get_hotel_info, list_room_types, search_rooms).
+The model gets four read-only tools (get_hotel_info, list_room_types, search_rooms, get_nearby_places).
 It cannot book, cancel, or see who booked a room: the tools return only counts of free rooms
 and prices. The guest books with the normal booking form (the widget shows a "Book" button).
 
@@ -31,7 +33,9 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
+from . import assistant_stats
 from .models import BookingRoom, Room, RoomType
+from .nearby import CATEGORY_IDS, places_for_assistant
 
 log = logging.getLogger(__name__)
 
@@ -188,11 +192,26 @@ TOOLS = [
     },
 ]
 
+TOOLS.append({
+    'name': 'get_nearby_places',
+    'description': 'Places near the hotel that the hotel itself recommends: cafes, restaurants, transport '
+                   '(metro, bus, taxi, airport), sights, parks, shops, pharmacies, banks. With walking time and '
+                   'distance. The ONLY source for questions about the neighbourhood.',
+    'input_schema': {
+        'type': 'object',
+        'properties': {
+            'category': {'type': 'string', 'enum': list(CATEGORY_IDS),
+                         'description': 'Optional: only this kind of place. Leave out to get everything.'},
+        },
+    },
+})
+
 TOOL_FUNCS = {
     'get_hotel_info': lambda args: get_hotel_info(),
     'list_room_types': lambda args: list_room_types(),
     'search_rooms': lambda args: search_rooms(args.get('check_in'), args.get('check_out'),
                                               args.get('guests'), args.get('features')),
+    'get_nearby_places': lambda args: places_for_assistant(args.get('category')),
 }
 
 
@@ -212,7 +231,7 @@ def system_prompt():
     return (
         'You are the online assistant of %(name)s, a hotel in Almaty. Today is %(today)s (%(weekday)s).\n'
         'You help guests on the hotel website: you answer questions about the hotel (address, rooms, prices, '
-        'cancellation and booking rules) and pick a room for their dates.\n\n'
+        'cancellation and booking rules, the neighbourhood) and pick a room for their dates.\n\n'
         'Rules:\n'
         '- Answer in the language the guest writes in (Russian, Kazakh or English).\n'
         '- Take every fact from the tools. Never invent prices, rooms, availability, times, services or rules. '
@@ -220,6 +239,10 @@ def system_prompt():
         '- When the guest gives dates, ALWAYS call search_rooms before saying what is free. Dates without a '
         'year mean the next such date that is not in the past. "10-13 December" means check-in 10 December, '
         'check-out 13 December (3 nights). "We are two" / "вдвоём" means 2 guests.\n'
+        '- For cafes, restaurants, transport, sights, shops or anything else near the hotel, call '
+        'get_nearby_places and name ONLY places from its result, with the walking time. Never name a place, '
+        'bus number or price that is not in the result; if the list has nothing suitable, say so and suggest '
+        'the front desk.\n'
         '- Pass what the guest wants in the room (desk, view, shower, separate room...) as English keywords '
         'in features.\n'
         '- Recommend a room type with free_rooms > 0, fits_all_guests_in_one_room and all requested features; '
@@ -290,8 +313,10 @@ class _Searches:
 
     def __init__(self):
         self.last = None
+        self.used = []                     # tool names, for the admin statistics (assistant_stats.py)
 
     def run(self, name, args):
+        self.used.append(name)
         out = run_tool(name, args)
         if name == 'search_rooms' and 'options' in out:
             self.last = out
@@ -358,7 +383,7 @@ def ask(history):
     reply = run(client, model, history, searches)
     if reply is None:
         reply = 'Sorry, I could not finish the search. Please try again or ask the front desk.'
-    return {'reply': reply or '…', 'suggestions': _suggestions(searches.last)}
+    return {'reply': reply or '…', 'suggestions': _suggestions(searches.last), 'tools': searches.used}
 
 
 # ---------------------------------------------------------------- API endpoint
@@ -399,9 +424,17 @@ class AssistantView(APIView):
     def post(self, request):
         s = AskSerializer(data=request.data)
         s.is_valid(raise_exception=True)
+        messages = s.validated_data['messages']
         try:
-            return Response(ask(s.validated_data['messages']))
+            out = ask(messages)
         except AssistantUnavailable as e:
             code = (status.HTTP_503_SERVICE_UNAVAILABLE if str(e) == 'not configured'
                     else status.HTTP_502_BAD_GATEWAY)
             return Response({'detail': 'The AI assistant is not available right now.'}, status=code)
+        tools = out.pop('tools', [])
+        try:   # statistics are extra: a failure here must never cost the guest the answer
+            out['answer_id'], out['feedback_token'] = assistant_stats.log_answer(
+                messages[-1]['content'], out['reply'], tools)
+        except Exception:
+            log.exception('could not save the assistant answer for the statistics')
+        return Response(out)

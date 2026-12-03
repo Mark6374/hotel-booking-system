@@ -2,6 +2,7 @@ from django.core.management.base import BaseCommand
 from django.db import connection
 
 from booking.models import Booking, BookingRoom, Guest, Payment, Room, RoomType
+from booking.nearby import NearbyPlace
 from booking.reviews import RoomReview
 
 DEMO_PASSWORD = 'demo12345'  # all demo guests can log in with this
@@ -52,6 +53,23 @@ PAYMENTS = [
 ]
 
 
+# Demo list: walking times are examples for the demo address. The hotel edits them in the admin.
+NEARBY_PLACES = [
+    {'name': 'Panfilov Park', 'category': 'park', 'walk_minutes': 12, 'distance_m': 950, 'sort_order': 10,
+     'description': 'Large green park with the Ascension Cathedral in the middle. Good for a morning walk.'},
+    {'name': 'Ascension Cathedral', 'category': 'attraction', 'walk_minutes': 13, 'distance_m': 1000, 'sort_order': 10,
+     'description': 'Wooden Orthodox cathedral (1907) inside Panfilov Park. Free entry, modest clothing.'},
+    {'name': 'Green Bazaar', 'category': 'shop', 'walk_minutes': 15, 'distance_m': 1200, 'sort_order': 10,
+     'description': 'Covered market: dried fruit, nuts, spices, local food.'},
+    {'name': 'Almaly metro station', 'category': 'transport', 'walk_minutes': 7, 'distance_m': 550, 'sort_order': 10,
+     'description': 'Almaty metro. Fares are paid with an Onay transport card.'},
+    {'name': 'Taxi', 'category': 'transport', 'walk_minutes': 0, 'sort_order': 20,
+     'description': 'The front desk calls a taxi 24/7.'},
+    {'name': 'Courtyard café (demo)', 'category': 'cafe', 'walk_minutes': 2, 'distance_m': 120, 'sort_order': 10,
+     'description': 'Demo entry: coffee and breakfast from 8:00. Replace with a real place in the admin.'},
+]
+
+
 class Command(BaseCommand):
     help = 'Wipes and re-inserts the same demo rows the frontend prototype used to seed itself with.'
 
@@ -59,7 +77,8 @@ class Command(BaseCommand):
         with connection.cursor() as cur:
             cur.execute('SET FOREIGN_KEY_CHECKS=0')
             existing = connection.introspection.table_names(cur)
-            for table in ('chat_message', 'chat_conversation', 'guest_photo', 'login_lock', 'room_review', 'payment',
+            for table in ('chat_message', 'chat_conversation', 'guest_photo', 'login_lock', 'review_photo',
+                          'favorite_room_type', 'room_review', 'payment',
                           'booking_room', 'booking', 'room', 'room_type', 'guest'):
                 if table in existing:      # the optional tables exist only after db/06, 07, 08 and 09
                     cur.execute(f'TRUNCATE TABLE {table}')
@@ -93,5 +112,10 @@ class Command(BaseCommand):
             RoomReview.objects.create(
                 booking_room_id=3, rating=5, status='Published',
                 comment='Quiet courtyard, spotless room and very friendly front desk. Would stay again.')
+
+        # Places near the hotel for the AI assistant (db/15). Only when the hotel has not filled the list yet:
+        # a demo reset must not delete what the staff wrote. Edit them in the admin -> Nearby places.
+        if 'nearby_place' in connection.introspection.table_names() and not NearbyPlace.objects.exists():
+            NearbyPlace.objects.bulk_create([NearbyPlace(**row) for row in NEARBY_PLACES])
 
         self.stdout.write(self.style.SUCCESS('Seeded 3 guests (password: ' + DEMO_PASSWORD + '), 3 room types, 6 rooms, 5 bookings, 5 booking_room lines, 5 payments.'))

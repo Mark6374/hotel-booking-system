@@ -102,3 +102,18 @@ export async function moderateReview(reviewId, status) {
 }
 
 export const COMMENT_MAX = 1000;
+
+/* ---------- Photos of a review (backend: booking/review_photos.py) ---------- */
+
+export const REVIEW_PHOTO_MAX = 3;
+
+/* Adds one photo; returns the updated review. A published review goes back to moderation. */
+export async function uploadReviewPhoto(reviewId, file) {
+  const body = new FormData();
+  body.append('photo', file);
+  return api('/reviews/' + reviewId + '/photos/', { method: 'POST', body });
+}
+
+export async function deleteReviewPhoto(reviewId, photoId) {
+  return api('/reviews/' + reviewId + '/photos/' + photoId + '/', { method: 'DELETE' });
+}

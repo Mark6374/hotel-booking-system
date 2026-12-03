@@ -5,6 +5,8 @@ import { monthYear as monthYearOf } from '../i18n/dates.js';
 import { typeReviews } from '../reviews.js';
 import RoomPhoto from './RoomPhoto.jsx';
 import { Stars } from './Stars.jsx';
+import FavoriteButton from './FavoriteButton.jsx';
+import { mediaUrl } from '../api.js';
 
 const ORDERINGS = [
   { id: 'newest', label: 'rev.sort.newest' },
@@ -14,6 +16,23 @@ const ORDERINGS = [
 
 function monthYear(iso) {
   return monthYearOf(iso);
+}
+
+/* Photos a guest attached to a review; a click opens the full picture. */
+export function ReviewPhotos({ photos, author, children }) {
+  if (!photos || !photos.length) return null;
+  return (
+    <ul className="review-photos" aria-label={t('rev.photosOf', { name: author || '' })}>
+      {photos.map((p, i) => (
+        <li key={p.photo_id}>
+          <a href={mediaUrl(p.url)} target="_blank" rel="noopener noreferrer">
+            <img src={mediaUrl(p.url)} alt={t('rev.photoN', { n: i + 1, name: author || '' })} loading="lazy" />
+          </a>
+          {children && children(p)}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /* One review, used here and in the account / front desk pages. */
@@ -27,6 +46,7 @@ export function ReviewItem({ r, children }) {
         <span className="muted">{t('common.roomN', { n: r.room_number })} · {t('rev.stayedIn', { month: monthYear(r.stay_check_in) })}</span>
       </div>
       {r.comment ? <p className="review-text">{r.comment}</p> : <p className="review-text muted">{t('rev.noComment')}</p>}
+      <ReviewPhotos photos={r.photos} author={r.author} />
       <p className="review-date muted">
         {fmtDate(r.created_at.slice(0, 10))}{r.edited ? ' · ' + t('rev.edited') : ''}
       </p>
@@ -116,6 +136,7 @@ export default function RoomDetailsModal({ typeId, onClose }) {
       <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div className="modal-head">
           <h2 id="modal-title">{typeName(rt)}</h2>
+          <FavoriteButton type={rt} className="in-modal" />
           <button type="button" className="modal-close" ref={closeRef} onClick={onClose} aria-label={t('common.close')}>&times;</button>
         </div>
 

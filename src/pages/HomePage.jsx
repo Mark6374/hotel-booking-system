@@ -4,6 +4,7 @@ import { t } from '../i18n/index.js';
 import RoomPhoto from '../components/RoomPhoto.jsx';
 import { TypeRating } from '../components/Stars.jsx';
 import HotelMap from '../components/HotelMap.jsx';
+import FavoriteButton from '../components/FavoriteButton.jsx';
 import heroPhoto from '../assets/rooms/view-1.jpg';
 
 const FEATURES = [1, 2, 3];
@@ -60,7 +61,10 @@ export default function HomePage({ headingRef, me, search, onSearch, onDetails, 
         <div className="type-grid">
           {db.room_type.map((rt) => (
             <article className="type-card" key={rt.room_type_id}>
-              <RoomPhoto kind="bed" typeId={rt.room_type_id} label={t('room.photoOf', { type: typeName(rt) })} />
+              <div className="type-card-photo">
+                <RoomPhoto kind="bed" typeId={rt.room_type_id} label={t('room.photoOf', { type: typeName(rt) })} />
+                <FavoriteButton type={rt} className="on-photo" />
+              </div>
               <div className="type-card-body">
                 <div className="type-card-head">
                   <h3>{typeName(rt)}</h3>

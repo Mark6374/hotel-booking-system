@@ -11,9 +11,11 @@ from django.test import TransactionTestCase
 from rest_framework.test import APIClient
 
 from . import assistant
+from .assistant_stats import AssistantAnswer
 from .models import Booking, BookingRoom, Guest, Payment, Room, RoomType
+from .nearby import NearbyPlace
 
-MODELS = [Guest, RoomType, Room, Booking, BookingRoom, Payment]
+MODELS = [Guest, RoomType, Room, Booking, BookingRoom, Payment, AssistantAnswer, NearbyPlace]
 URL = '/api/assistant/'
 
 
@@ -173,7 +175,8 @@ class AssistantTest(TransactionTestCase):
     def test_plain_question_and_prompt(self):
         fake = FakeClient([([tool('get_hotel_info', {})], 'tool_use'), ([text('14 Juniper Court.')], 'end_turn')])
         r = self.ask(fake, 'Где вы находитесь?')
-        self.assertEqual(r.data, {'reply': '14 Juniper Court.', 'suggestions': []})
+        self.assertEqual({k: r.data[k] for k in ('reply', 'suggestions')}, {'reply': '14 Juniper Court.', 'suggestions': []})
+        self.assertIn('answer_id', r.data)          # saved for the admin statistics (assistant_stats.py)
         self.assertIn(datetime.date.today().isoformat(), fake.calls[0]['system'])
         self.assertIn('Juniper Court', fake.calls[1]['messages'][-1]['content'][0]['content'])
 
@@ -242,7 +245,7 @@ class AssistantTest(TransactionTestCase):
     def test_groq_bad_tool_arguments_do_not_crash(self):
         fake = FakeGroq([(None, [('search_rooms', 'not json')]), ('Уточните даты.', [])])
         r = self.ask(fake, 'номер', env=GROQ_ENV)
-        self.assertEqual(r.data, {'reply': 'Уточните даты.', 'suggestions': []})
+        self.assertEqual({k: r.data[k] for k in ('reply', 'suggestions')}, {'reply': 'Уточните даты.', 'suggestions': []})
         self.assertIn('error', fake.calls[1]['messages'][-1]['content'])
 
     def test_groq_model_from_env(self):

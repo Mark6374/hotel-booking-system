@@ -22,6 +22,7 @@ Table: `db/06_room_reviews.sql`. Wired in with one line in `hotel_api/urls.py`.
 ```bash
 mysql -u root -p < db/06_room_reviews.sql     # new table room_review
 mysql -u root -p < db/10_review_moderation.sql # new reviews wait for an admin (Pending)
+mysql -u root -p < db/12_review_photos.sql    # new table review_photo (photos in reviews)
 python manage.py seed_demo                    # also adds one demo review (room 102)
 ```
 To try the write flow: log in as staff, check in and check out Saltanat's booking 1 (room 101), then log in as
@@ -36,6 +37,9 @@ To try the write flow: log in as staff, check in and check out Saltanat's bookin
 | DELETE | /api/reviews/{id}/ | author | 204. She may write a new one afterwards |
 | POST | /api/reviews/{id}/moderate/ | admin | body `status`: `Published` (approve) or `Hidden` (reject / hide) |
 | GET | /api/reviews/mine/ | any account | `reviews` (mine, with `status`) and `can_review` (finished stays not reviewed yet, with `booking_id`, `room_id`, dates) |
+| POST | /api/reviews/{id}/photos/ | author | multipart field `photo` (JPEG/PNG/WebP, 5 MB). At most 3 per review. 201 with the review. A published review goes back to `Pending` |
+| DELETE | /api/reviews/{id}/photos/{photo_id}/ | author | removes one photo (row and file); 200 with the review |
+| GET | /api/review-photos/{name}.jpg | everyone | the picture (random name, cached for ever) |
 | GET | /api/reviews/summary/ | everyone | `rooms{room_id: {average, count}}` and `room_types{id: {average, count}}` in ONE request, for stars on room cards |
 
 `summary` of a room: `{"average": 4.5, "count": 12, "distribution": {"5": 7, "4": 4, "3": 1, "2": 0, "1": 0}}`
@@ -45,8 +49,13 @@ A review looks like:
 ```json
 {"review_id": 1, "room_id": 2, "room_number": "102", "rating": 5, "comment": "...", "author": "Amina S.",
  "stay_check_in": "2026-12-01", "stay_check_out": "2026-12-05", "created_at": "2026-11-13T08:50:51",
- "updated_at": "2026-11-13T08:50:51", "edited": false, "is_mine": false}
+ "updated_at": "2026-11-13T08:50:51", "edited": false, "is_mine": false,
+ "photos": [{"photo_id": 4, "url": "/api/review-photos/3f2a…9c.jpg"}]}
 ```
+**Photos** (`booking/review_photos.py`): every upload is opened with Pillow, checked, turned upright, stripped of
+EXIF / GPS and saved again as a JPEG (longest side 1600 px) under a random name in `MEDIA_ROOT/review_photos/`.
+A photo is part of the review, so a new one is checked by the hotel before it is public (the review goes back to
+`Pending`). Moderators see the photos in the Django admin and in the React admin, like the text.
 `status` is added for the author and for staff only. Errors use `{"detail": "..."}` or `{field: [messages]}`,
 like the rest of the API.
 

@@ -25,12 +25,31 @@ export async function askAssistant(text) {
   const history = state.messages.filter((m) => !m.error).slice(-20).map((m) => ({ role: m.role, content: m.content }));
   try {
     const data = await api('/assistant/', { method: 'POST', body: { messages: history } });
-    set({ messages: [...state.messages, { id: nextId++, role: 'assistant', content: data.reply || '…', suggestions: data.suggestions || [] }] });
+    set({ messages: [...state.messages, {
+      id: nextId++, role: 'assistant', content: data.reply || '…', suggestions: data.suggestions || [],
+      answerId: data.answer_id, feedbackToken: data.feedback_token, rating: null
+    }] });
   } catch (e) {
     const why = e.status === 503 || e.status === 502 ? t('ai.unavailable') : e.message;
     set({ messages: [...state.messages, { id: nextId++, role: 'assistant', content: why, error: true }] });
   } finally {
     set({ busy: false });
+  }
+}
+
+/* 👍 / 👎 under an answer ('up' | 'down'); pressing the same one again takes it back.
+   The hotel sees the ratings in the admin panel -> AI assistant. */
+export async function rateAnswer(messageId, rating) {
+  const m = state.messages.find((x) => x.id === messageId);
+  if (!m || !m.answerId) return;
+  const next = m.rating === rating ? null : rating;
+  const patch = (r) => set({ messages: state.messages.map((x) => (x.id === messageId ? { ...x, rating: r } : x)) });
+  patch(next);
+  try {
+    await api('/assistant/feedback/', { method: 'POST', body: { answer_id: m.answerId, token: m.feedbackToken, rating: next || 'none' } });
+  } catch (e) {
+    patch(m.rating);
+    throw e;
   }
 }
 

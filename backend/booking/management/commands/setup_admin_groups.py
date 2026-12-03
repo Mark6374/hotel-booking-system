@@ -8,6 +8,7 @@ GROUPS = {
         'booking': ('view', 'change'), 'payment': ('view',),
         'room': ('view', 'change'), 'roomtype': ('view',),
         'guest': ('view', 'add', 'change'), 'roomreview': ('view',),
+        'nearbyplace': ('view', 'add', 'change'),
     },
     'Review moderators': {
         'roomreview': ('view', 'change'), 'room': ('view',), 'roomtype': ('view',),
@@ -17,6 +18,7 @@ GROUPS = {
         'booking': ('view', 'change'), 'payment': ('view',),
         'room': ('view', 'add', 'change'), 'roomtype': ('view', 'add', 'change'),
         'guest': ('view', 'add', 'change'), 'roomreview': ('view', 'change'),
+        'nearbyplace': ('view', 'add', 'change', 'delete'), 'assistantanswer': ('view',),
     },
 }
 
