@@ -288,6 +288,20 @@ class AssistantExtrasTests(Base):
         self.assertEqual(r.data['disliked'][0]['question'], 'Какие правила отмены?')
         self.assertEqual(r.data['per_day'], [{'date': TODAY.isoformat(), 'count': 3}])
 
+    def test_places_file_round_trip(self):
+        from .nearby import export_places, load_places
+        NearbyPlace.objects.create(name='Метро «Алмалы»', category='transport', walk_minutes=7, sort_order=10)
+        NearbyPlace.objects.create(name='Old', category='cafe', is_active=False)
+        path = Path(self.media) / 'places.json'
+        self.assertEqual(export_places(path), 2)
+        NearbyPlace.objects.filter(name='Old').delete()
+        NearbyPlace.objects.filter(name__startswith='Метро').update(walk_minutes=99)
+        NearbyPlace.objects.create(name='Extra', category='bank')
+        self.assertEqual(load_places(path), (1, 1, 0))                  # Old added again, metro updated
+        self.assertEqual(NearbyPlace.objects.get(name__startswith='Метро').walk_minutes, 7)
+        self.assertEqual(load_places(path, replace=True), (0, 2, 1))    # Extra deleted
+        self.assertEqual(NearbyPlace.objects.count(), 2)
+
     def test_classify(self):
         c = assistant_stats.classify
         self.assertEqual(c('anything', ['search_rooms']), 'availability')

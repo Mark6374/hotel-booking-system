@@ -4,6 +4,9 @@ The AI assistant answers "where can I eat nearby?" / "how do I get to the metro?
 (tool get_nearby_places in assistant.py), so it never invents a cafe that does not exist.
 Staff edit the list in the Django admin -> "Nearby places".  Table: db/15_nearby_places.sql.
 """
+import json
+from pathlib import Path
+
 from django.db import models
 
 CATEGORIES = (
@@ -57,3 +60,34 @@ def places_for_assistant(category=None):
         out['note'] = ('The hotel has not listed any places of this kind. Say you do not know and suggest '
                        'asking the front desk. Do not name any place yourself.')
     return out
+
+
+# ---------------------------------------------------------------- the list as a file in the project
+# backend/db/nearby_places.json is the hotel's list kept in git, so every computer gets the same places:
+#   python manage.py export_nearby_places   database -> file (after editing the places in the admin)
+#   python manage.py load_nearby_places     file -> database (on another computer, after git pull)
+PLACES_FILE = Path(__file__).resolve().parent.parent / 'db' / 'nearby_places.json'
+FIELDS = ('name', 'category', 'description', 'address', 'walk_minutes', 'distance_m', 'is_active', 'sort_order')
+
+
+def export_places(path=PLACES_FILE):
+    rows = [{f: getattr(p, f) for f in FIELDS} for p in NearbyPlace.objects.order_by('category', 'sort_order', 'name')]
+    Path(path).write_text(json.dumps(rows, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return len(rows)
+
+
+def load_places(path=PLACES_FILE, replace=False):
+    """Adds the places of the file. A place with the same name is updated, not added twice.
+    replace=True first deletes the places that are not in the file. Returns (added, updated, deleted)."""
+    rows = json.loads(Path(path).read_text(encoding='utf-8'))
+    added = updated = deleted = 0
+    for row in rows:
+        data = {f: row[f] for f in FIELDS if f in row}
+        if data.get('category') not in CATEGORY_IDS:
+            raise ValueError('Unknown category %r for %r' % (data.get('category'), data.get('name')))
+        _, created = NearbyPlace.objects.update_or_create(name=data.pop('name'), defaults=data)
+        added += created
+        updated += not created
+    if replace:
+        deleted = NearbyPlace.objects.exclude(name__in=[r['name'] for r in rows]).delete()[0]
+    return added, updated, deleted
