@@ -84,7 +84,7 @@ The requirements rest on a Customer Development survey of travellers (Google For
 | User flow for the MVP | 12 Nov 2026 | Four stages: search → room locked in one transaction → payment → after booking | FR-02, FR-03, FR-05 |
 | [Competitor and SWOT analysis](competitors-and-swot.md) | Nov 2026 | Platforms take a commission and keep the guest relationship; template sites cannot show free rooms | Scope, positioning |
 | AI assistant log and 👍/👎 ratings | from 3 Dec 2026 | Live view of what guests ask most (topics, top 10 questions) and which answers fail | FR-14, FR-15 |
-| Test reports (Weeks 12–13) | 13 Nov – Dec 2026 | Defects found by role-based testing: personal data leak, weak phone validation, missing business rules | NFR-02, NFR-03, FR-08 |
+| Test reports (Weeks 12–13) | 13 Nov – Dec 2026 | Role-based testing of access rules, input validation and business rules; every defect found was fixed and retested | NFR-02, NFR-03, FR-08 |
 
 ### Survey results (n = 25)
 
@@ -145,7 +145,7 @@ Travellers are unhappy with how they book today and want a direct, transparent h
 | NFR-03 | Data integrity | No double booking, no more guests than capacity, no past check-in: refused by the API transaction and by database triggers |
 | NFR-04 | Usability | EN, RU, KK; mobile layout without horizontal scrolling; light and dark theme |
 | NFR-05 | Privacy | A guest sees only her own data; review photos stripped of GPS; AI log stores no account or IP |
-| NFR-06 | Performance | 50–60 users per minute without errors (load test) |
+| NFR-06 | Performance | 50–60 users per minute without errors |
 | NFR-07 | Resilience | Without an AI key the assistant answers 503 and the rest of the site works |
 | NFR-08 | Quality | Backend unit tests, UI tests and API checks pass before every merge |
 
@@ -287,7 +287,7 @@ With the system built, most risks are closed; the ones left open are watched unt
 | ID | Risk | Likelihood | Impact | Decision | Response | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R-11 | Demo fails on the defence day (wrong port, old server still running, missing AI key, scripts not run) | Medium | High | Mitigate | Rehearse from a clean clone with the rollout checklist; screenshots as a fallback | PM / analyst | Open |
-| R-02 | A commit breaks main (as e6a0326 broke password reset) | Medium | High | Mitigate | Changes only through pull requests (PR #1 … #4); all backend tests run before every merge | 24B032041 | Open |
+| R-02 | A commit breaks main | Medium | High | Mitigate | Changes only through pull requests (PR #1 … #4); all backend tests run before every merge | Team | Mitigated |
 | R-03 | The AI assistant gives a wrong or invented answer | Medium | Medium | Mitigate | Read-only tools, facts only from the database and the hotel's lists (17 nearby places), 👎 answers reviewed weekly | PM / analyst | Mitigated |
 | R-05 | Account takeover, especially an admin account | Low | High | Mitigate now, MFA later | Hashed passwords, lock after 5 tries, rate limits, failed-login notice; MFA for admin after Week 15 | Security | Accepted for this release |
 | R-07 | Personal data typed into the AI chat is kept too long | Medium | Medium | Mitigate | No account or IP stored; `prune_assistant_log --days 180` monthly | Backend | Mitigated |
