@@ -13,7 +13,7 @@
 |---|---|---|
 | 24B031748 | [Mark6374](https://github.com/Mark6374) | Frontend (React): all pages, roles (guest / staff / admin), login, themes, notifications, reviews and moderation, support chat on the site, staff statistics, PDF receipts; connected the site to the Django API |
 | 24B032103 | [wwsqpor](https://github.com/wwsqpor) | Backend: data normalization, registration and authorization, room comments, technical support chat, password reset logic |
-| 23B070994 | [m-adiletkyzy](https://github.com/m-adiletkyzy) | Analysis and GitHub: user interviews, user flow diagram, price calendar, AI assistant in the support chat |
+| 23B070994 | [m-adiletkyzy](https://github.com/m-adiletkyzy) | Analysis and GitHub: user interviews, user flow diagram, price calendar, AI assistant in the support chat (voice input, nearby places, answer rating and statistics), review photos, favourite rooms |
 | 24B032036 | — | Testing and use cases: backend and frontend test reports, limited login attempts, failed-login notice |
 | 24B032040 | — | Frontend–backend connection and security, password reset, hotel map, Docker file |
 | 24B032041 | — | Database connection (SQL), load test (50–60 users per minute), languages, CI/CD |
@@ -23,9 +23,9 @@
 A website for one hotel. Visitors search free rooms for their dates, book several rooms and pay in one step.
 The booking, its rooms and the payment are saved in **one database transaction**, so a room is never taken without payment and two guests cannot book the same room for the same night.
 
-- **Guest:** search rooms, room details and photos, book and pay, see and cancel own bookings, download a PDF receipt, write room reviews, profile with photo, support chat.
+- **Guest:** search rooms, room details and photos, book and pay, see and cancel own bookings, download a PDF receipt, write room reviews with up to 3 photos, save favourite rooms, profile with photo, support chat with an AI assistant (also by voice).
 - **Staff:** all bookings and rooms, check-in and check-out, close a room for repair, answer the support chat, statistics tab (revenue, occupancy, bookings by status).
-- **Admin:** everything staff can + accounts and roles, review moderation (a review is published only after approval), room prices, demo data reset. A Django admin panel is also available.
+- **Admin:** everything staff can + accounts and roles, review moderation (a review and its photos are published only after approval), room prices, demo data reset, AI assistant statistics (topics, frequent questions, answers rated thumbs down), list of places near the hotel for the assistant. A Django admin panel is also available.
 - Security: hashed passwords, 5 wrong passwords lock the account for 15 minutes, rate limits, notice about failed login attempts, password reset by e-mail.
 
 ## Tech stack
@@ -39,7 +39,7 @@ Requirements: Node.js 18+, Python 3.12+, MySQL 8.0.16+.
 ```bash
 # 1. Database
 mysql -u root -p < backend/db/02_normalized_schema.sql      # creates hotel_booking
-for f in backend/db/0[4-9]_*.sql backend/db/1[01]_*.sql; do mysql -u root -p hotel_booking < "$f"; done
+for f in backend/db/0[4-9]_*.sql backend/db/1[0-5]_*.sql; do mysql -u root -p hotel_booking < "$f"; done
 
 # 2. Backend  (http://127.0.0.1:8000)
 cd backend
@@ -63,7 +63,7 @@ Tests: `cd backend && USE_SQLITE=1 DB_NAME=x DB_USER=x DB_HOST=x DB_PORT=1 pytho
 
 | Component | Status | Where |
 |---|---|---|
-| 5+ functions | ✅ Done | room search, booking with payment, cancellation, check-in/out, reviews, support chat, statistics, PDF receipt |
+| 5+ functions | ✅ Done | room search, booking with payment, cancellation, check-in/out, reviews with photos, favourites, support chat with AI assistant, statistics, PDF receipt |
 | Multi-language | ✅ Done | English, Russian, Kazakh — switch in the header (`src/i18n/`) |
 | Search | ✅ Done | free rooms by dates and guests (home page); search in staff and admin tables |
 | Admin panel | ✅ Done | Admin page (users, reviews, chat, prices, data) and Django admin (`backend/ADMIN.md`) |

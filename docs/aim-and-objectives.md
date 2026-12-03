@@ -25,6 +25,7 @@ Build a web system where a guest can find a free room, book it and pay in one st
 8. Make the site usable for local and foreign guests: English, Russian and Kazakh, light and dark theme, mobile layout.
 9. Give the guest a PDF receipt after payment.
 10. Test the system (unit, API and UI tests) and write test reports.
+11. Help guests 24/7 with an AI assistant in the support chat (text or voice), and show the admin what guests ask most.
 
 ## Success criteria
 

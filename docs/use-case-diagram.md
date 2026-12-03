@@ -30,6 +30,10 @@ flowchart LR
         UC15([Moderate reviews])
         UC16([Manage accounts and roles])
         UC17([Change room prices])
+        UC18([Save favourite rooms])
+        UC19([Ask the AI assistant, also by voice])
+        UC20([View AI assistant statistics])
+        UC21([Manage places near the hotel])
     end
 
     Visitor --- UC1
@@ -49,12 +53,17 @@ flowchart LR
     Admin --- UC15
     Admin --- UC16
     Admin --- UC17
+    Admin --- UC20
+    Admin --- UC21
+    Guest --- UC18
+    Visitor --- UC19
 
     UC5 --- Bank
     UC4 --- Mail
     UC10 --- AI
+    UC19 --- AI
 ```
 
 **Inheritance of actors:** a Guest can do everything a Visitor can; Staff can do everything a Guest can; Admin can do everything Staff can.
 
-**Includes:** *Book rooms and pay* includes *Search free rooms*; *Write a room review* is possible only after a completed stay.
+**Includes:** *Book rooms and pay* includes *Search free rooms*; *Write a room review* (with up to 3 photos) is possible only after a completed stay. A visitor can save favourites in the browser; after login they move to the account.

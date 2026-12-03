@@ -11,7 +11,8 @@
 | Front-desk tools (check-in/out, rooms in repair) | no, needs a separate PMS | no | no | yes |
 | Revenue and occupancy statistics | for the platform's bookings only | for the platform's bookings only | no | yes, all bookings |
 | Languages | many | many | depends | English, Russian, Kazakh |
-| Support chat with the hotel | yes | yes | sometimes | yes, plus AI assistant |
+| Support chat with the hotel | yes | yes | sometimes | yes, plus AI assistant (text and voice) |
+| Reviews with photos, favourites | yes | yes | no | yes |
 | Price | commission | commission | monthly fee | free (own server) |
 
 **Conclusion:** the big platforms bring many guests but take a commission and keep the guest relationship.
