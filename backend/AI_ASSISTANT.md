@@ -74,8 +74,17 @@ walking minutes, distance. The model is told to name nothing that is not in the 
 suitable it says so and suggests the front desk.
 
 Staff edit the list in the **Django admin → Nearby places** (groups *Front desk* and *Managers*; run
-`python manage.py setup_admin_groups` again). Untick *is active* to hide a closed place. `seed_demo` adds a few
-demo places only when the table is empty – replace them with real ones.
+`python manage.py setup_admin_groups` again). Untick *is active* to hide a closed place.
+
+**The list is kept in git** as `backend/db/nearby_places.json`, so every computer has the same places:
+
+```bash
+python manage.py export_nearby_places   # after editing places in the admin: database -> file, then commit the file
+python manage.py load_nearby_places     # on any other computer after git pull: file -> database
+python manage.py load_nearby_places --replace   # also delete places that are not in the file
+```
+Loading twice is safe: a place with the same name is updated, never added twice. `seed_demo` loads this file when
+the table is empty (or a few demo places if the file does not exist yet).
 
 ## Statistics and 👍 / 👎 (`booking/assistant_stats.py`, table `assistant_answer`, `db/14_assistant_stats.sql`)
 

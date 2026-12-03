@@ -2,7 +2,7 @@ from django.core.management.base import BaseCommand
 from django.db import connection
 
 from booking.models import Booking, BookingRoom, Guest, Payment, Room, RoomType
-from booking.nearby import NearbyPlace
+from booking.nearby import PLACES_FILE, NearbyPlace, load_places
 from booking.reviews import RoomReview
 
 DEMO_PASSWORD = 'demo12345'  # all demo guests can log in with this
@@ -116,6 +116,9 @@ class Command(BaseCommand):
         # Places near the hotel for the AI assistant (db/15). Only when the hotel has not filled the list yet:
         # a demo reset must not delete what the staff wrote. Edit them in the admin -> Nearby places.
         if 'nearby_place' in connection.introspection.table_names() and not NearbyPlace.objects.exists():
-            NearbyPlace.objects.bulk_create([NearbyPlace(**row) for row in NEARBY_PLACES])
+            if PLACES_FILE.exists():       # the hotel's real list, kept in git (load_nearby_places)
+                load_places()
+            else:
+                NearbyPlace.objects.bulk_create([NearbyPlace(**row) for row in NEARBY_PLACES])
 
         self.stdout.write(self.style.SUCCESS('Seeded 3 guests (password: ' + DEMO_PASSWORD + '), 3 room types, 6 rooms, 5 bookings, 5 booking_room lines, 5 payments.'))
