@@ -1,5 +1,7 @@
 # Competitor analysis and SWOT
 
+**Author:** 23B070994 (Meruyert Adiletkyzy) — project manager, business and system analyst
+
 ## Competitors
 
 | | Booking.com | Airbnb | Hotel's own site on a ready template (e.g. Wix / Tilda + booking form) | **Our system** |
@@ -18,6 +20,8 @@
 **Conclusion:** the big platforms bring many guests but take a commission and keep the guest relationship.
 Ready-made site builders are cheap but do not know which rooms are free. Our system is the hotel's own booking site and front-desk tool in one, without commission.
 
+**What guests told us.** In the Customer Development survey (25 travellers) 16 book through aggregators such as Booking.com and Ostrovok, yet they rate booking today at 2.84 out of 5. The most named pain points are hidden fees, waiting for a manager to confirm, unclear cancellation and fake or outdated photos. These are exactly the points where a direct hotel site can win ([custdev-survey.xlsx](custdev-survey.xlsx)).
+
 ## SWOT
 
 | **Strengths** | **Weaknesses** |
@@ -30,7 +34,16 @@ Ready-made site builders are cheap but do not know which rooms are free. Our sys
 
 | **Opportunities** | **Threats** |
 |---|---|
-| Connect a real payment (e.g. Kaspi QR, bank card) | Big platforms with large marketing budgets |
+| Connect real online payment through a bank | Big platforms with large marketing budgets |
 | Telegram bot and e-mail reminders for guests | Guests trust well-known platforms more |
 | Hotel map, more hotels (a chain) | Security attacks on accounts and payments |
 | Publish the hotel on Booking.com too and sync availability | Legal rules for personal data and payments |
+
+## Strategy from the SWOT
+
+| | How we respond |
+| --- | --- |
+| Strengths × Opportunities | Use the commission-free model and the single transaction to offer a transparent final price and instant confirmation, the two things guests asked for most |
+| Weaknesses × Opportunities | Real online payment through a bank is the first item of the next release; support for more hotels comes after it |
+| Strengths × Threats | Account protection (hashing, lock after 5 tries, rate limits) and role checks answer the security threat; verified-stay reviews with admin approval build trust |
+| Weaknesses × Threats | Keep listing on the big platforms for reach while moving repeat guests to the direct site |

@@ -1,5 +1,7 @@
 # ER diagram
 
+**Author:** 23B070994 (Meruyert Adiletkyzy) — project manager, business and system analyst
+
 Database `hotel_booking` (MySQL 8, 3rd normal form). SQL: [backend/db/](../backend/db/) — `02_normalized_schema.sql` creates the core tables, files `04`–`15` add the rest.
 Django's own tables (sessions, admin users, audit log) are not shown.
 
@@ -143,6 +145,18 @@ erDiagram
 ```
 
 `ASSISTANT_ANSWER` and `NEARBY_PLACE` have no foreign keys on purpose: the assistant log is anonymous (no account or IP is stored), and the places list is kept by the hotel in the Django admin.
+
+## Entities
+
+| Entity | What it stores | Requirements |
+| --- | --- | --- |
+| GUEST, GUEST_ROLE, LOGIN_LOCK, GUEST_PHOTO | Accounts, roles (guest, staff, admin), login lock and profile photo | FR-04, FR-17, FR-18, NFR-02 |
+| ROOM_TYPE, ROOM | Room types with capacity and price; individual rooms and whether they are open or in repair | FR-01, FR-02, FR-07 |
+| BOOKING, BOOKING_ROOM, PAYMENT | A booking, its rooms with the price at booking time, and its payments | FR-03, FR-05 |
+| ROOM_REVIEW, REVIEW_PHOTO | Reviews of completed stays and up to 3 photos each | FR-08 |
+| FAVORITE_ROOM_TYPE | Room types a guest saved | FR-09 |
+| CHAT_CONVERSATION, CHAT_MESSAGE | Support chat between a guest and staff | FR-10 |
+| ASSISTANT_ANSWER, NEARBY_PLACE | Anonymous AI assistant log with ratings; places near the hotel kept by the admin | FR-13 … FR-15 |
 
 ## Main rules in the database
 

@@ -1,5 +1,7 @@
 # Use-case diagram
 
+**Author:** 23B070994 (Meruyert Adiletkyzy) — project manager, business and system analyst
+
 Step-by-step use cases and their tests: [testing/use-cases.md](../testing/use-cases.md), [testing/test-cases.md](../testing/test-cases.md).
 
 ```mermaid
@@ -67,3 +69,24 @@ flowchart LR
 **Inheritance of actors:** a Guest can do everything a Visitor can; Staff can do everything a Guest can; Admin can do everything Staff can.
 
 **Includes:** *Book rooms and pay* includes *Search free rooms*; *Write a room review* (with up to 3 photos) is possible only after a completed stay. A visitor can save favourites in the browser; after login they move to the account.
+
+## Use case → requirement
+
+| Use case | Actor | Requirement |
+| --- | --- | --- |
+| UC1 Search free rooms | Visitor | FR-01, FR-06 |
+| UC2 View room details and reviews | Visitor | FR-02 |
+| UC3 Sign up / log in, UC4 Reset password | Visitor | FR-04 |
+| UC5 Book rooms and pay | Guest | FR-03 |
+| UC6 Download PDF receipt, UC7 View and cancel my bookings | Guest | FR-05 |
+| UC8 Write a room review | Guest | FR-08 |
+| UC9 Edit profile and photo | Guest | FR-18 |
+| UC10 Support chat, UC14 Answer support chat | Guest, Staff | FR-10 |
+| UC11 Manage bookings and rooms, UC12 Check guests in and out | Staff | FR-07 |
+| UC13 View statistics | Staff | FR-16 |
+| UC15 Moderate reviews | Admin | FR-08 |
+| UC16 Manage accounts and roles, UC17 Change room prices | Admin | FR-17 |
+| UC18 Save favourite rooms | Guest | FR-09 |
+| UC19 Ask the AI assistant, also by voice | Visitor | FR-11, FR-12, FR-14 |
+| UC20 View AI assistant statistics | Admin | FR-15 |
+| UC21 Manage places near the hotel | Admin | FR-13 |
