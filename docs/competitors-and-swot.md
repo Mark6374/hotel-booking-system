@@ -27,14 +27,14 @@ Ready-made site builders are cheap but do not know which rooms are free. Our sys
 | **Strengths** | **Weaknesses** |
 |---|---|
 | No commission; the hotel owns its data | Unknown brand: guests do not find it like Booking.com |
-| One database transaction: no double booking | Payment is simulated, no real bank yet |
-| Roles: guest, staff, admin in one system | Works for one hotel only |
-| Three languages, dark theme, mobile layout | Small team, limited time for testing on real devices |
+| One database transaction: no double booking | Works for one hotel only |
+| Roles: guest, staff, admin in one system | Small team, limited time for testing on real devices |
+| Three languages, dark theme, mobile layout | |
 | Statistics and PDF receipts built in | |
 
 | **Opportunities** | **Threats** |
 |---|---|
-| Connect real online payment through a bank | Big platforms with large marketing budgets |
+| Online check-in, asked for in the survey | Big platforms with large marketing budgets |
 | Telegram bot and e-mail reminders for guests | Guests trust well-known platforms more |
 | Hotel map, more hotels (a chain) | Security attacks on accounts and payments |
 | Publish the hotel on Booking.com too and sync availability | Legal rules for personal data and payments |
@@ -44,6 +44,6 @@ Ready-made site builders are cheap but do not know which rooms are free. Our sys
 | | How we respond |
 | --- | --- |
 | Strengths × Opportunities | Use the commission-free model and the single transaction to offer a transparent final price and instant confirmation, the two things guests asked for most |
-| Weaknesses × Opportunities | Real online payment through a bank is the first item of the next release; support for more hotels comes after it |
+| Weaknesses × Opportunities | Online check-in and support for more hotels come after Week 15; the database already keeps rooms and room types separate |
 | Strengths × Threats | Account protection (hashing, lock after 5 tries, rate limits) and role checks answer the security threat; verified-stay reviews with admin approval build trust |
 | Weaknesses × Threats | Keep listing on the big platforms for reach while moving repeat guests to the direct site |
