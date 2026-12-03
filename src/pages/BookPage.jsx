@@ -7,6 +7,7 @@ import { t, tn } from '../i18n/index.js';
 import RoomPhoto from '../components/RoomPhoto.jsx';
 import { TypeRating } from '../components/Stars.jsx';
 import AvailabilityCalendar from '../components/AvailabilityCalendar.jsx';
+import FavoriteButton from '../components/FavoriteButton.jsx';
 
 function SummaryDates({ s, n }) {
   return (
@@ -123,6 +124,7 @@ export default function BookPage({ headingRef, loggedIn, search, setSearch, sel,
                     <div className="rt-info">
                       <div className="rt-thumb">
                         <RoomPhoto kind="bed" typeId={rt.room_type_id} label={t('room.photoOf', { type: typeName(rt) })} />
+                        <FavoriteButton type={rt} className="on-photo small" />
                       </div>
                       <div className="rt-info-text">
                         <h3>{typeName(rt)}</h3>

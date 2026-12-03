@@ -30,7 +30,7 @@ minute work; more return 429 and the widget shows "not available right now" – 
 
 ```
 guest question ──► POST /api/assistant/ ──► model (Groq/Claude) ──► tool call ──► Django ORM (MySQL) ──► tool result ──► model ──► answer
-                                                    get_hotel_info / list_room_types / search_rooms
+                                       get_hotel_info / list_room_types / search_rooms / get_nearby_places
 ```
 
 * **The model only understands the question and writes the answer.** Every fact comes from the tools:
@@ -65,10 +65,45 @@ guest question ──► POST /api/assistant/ ──► model (Groq/Claude) ─�
 `suggestions` are the free room types that fit all guests and have every requested feature (from the last search).
 Errors: `400` bad input, `429` too many questions, `502` the model did not answer, `503` no API key.
 
+## Places near the hotel (`booking/nearby.py`, table `nearby_place`, `db/15_nearby_places.sql`)
+
+Questions like *"Where can I eat nearby?"*, *"How do I get to the metro?"*, *"Какие достопримечательности рядом?"*
+are answered with the tool **`get_nearby_places(category)`**. It returns only the places the **hotel** listed:
+name, category (cafe, restaurant, transport, attraction, park, shop, pharmacy, bank, other), description, address,
+walking minutes, distance. The model is told to name nothing that is not in the list; when the list has nothing
+suitable it says so and suggests the front desk.
+
+Staff edit the list in the **Django admin → Nearby places** (groups *Front desk* and *Managers*; run
+`python manage.py setup_admin_groups` again). Untick *is active* to hide a closed place. `seed_demo` adds a few
+demo places only when the table is empty – replace them with real ones.
+
+## Statistics and 👍 / 👎 (`booking/assistant_stats.py`, table `assistant_answer`, `db/14_assistant_stats.sql`)
+
+* Every answered question is saved with the answer, a **topic** (availability, prices, cancellation, booking,
+  checkin, location, neighborhood, rooms, hotel, other – from the tools the model used and key words in Russian,
+  Kazakh and English), the language and the tools used. **No account and no IP address** are stored.
+* The answer comes back with `answer_id` and a signed `feedback_token`. Under every answer the guest can press
+  👍 / 👎: `POST /api/assistant/feedback/ {"answer_id", "token", "rating": "up" | "down" | "none"}` (no login,
+  60 per hour per IP, the token works for 7 days and only for that answer).
+* **React admin → AI assistant** (`GET /api/admin/assistant-stats/?days=7|30|90|0`, admin only): number of questions,
+  share of 👍 / 👎, topics, the 10 most frequent questions (the same question in different spelling is counted
+  once), questions per day, and the answers rated 👎 with the question – that is where a fact is missing.
+  The full log is also in the Django admin → *Assistant answers* (read only).
+* Old rows: `python manage.py prune_assistant_log --days 180` (e.g. once a month).
+* If the table does not exist yet, the assistant still answers; only the statistics are skipped.
+
+## Voice input
+
+The microphone button next to the message box uses the browser's own speech recognition (Web Speech API:
+Chrome, Edge, Safari; language = the language of the site, ru-RU / kk-KZ / en-US). The words appear in the box
+while the guest speaks; she checks them and presses *Send*. Where the browser has no speech recognition
+(Firefox) the button is hidden. Nothing is sent to our server except the final text. The page must be opened over
+HTTPS (or localhost) for the browser to allow the microphone.
+
 ## Tests
 
 ```
-USE_SQLITE=1 DB_NAME=x DB_USER=x DB_HOST=x DB_PORT=1 python manage.py test booking.test_assistant
+USE_SQLITE=1 DB_NAME=x DB_USER=x DB_HOST=x DB_PORT=1 python manage.py test booking.test_assistant booking.test_new_features
 ```
 
 The model is replaced by a fake that calls the tools, so the tests need no key and no internet.

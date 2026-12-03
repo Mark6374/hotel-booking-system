@@ -118,6 +118,8 @@ const SERVER = {
   'You have already reviewed this room for that stay.': 'srv.reviewTwice',
   'This review was hidden by a moderator and cannot be edited.': 'srv.reviewHidden',
   'Review not found.': 'srv.reviewNotFound',
+  'Photo not found.': 'srv.photoNotFound',
+  'This answer can no longer be rated.': 'ai.rateExpired',
   'Send a rating and/or a comment.': 'rev.pickStars',
   'Write a message first.': 'srv.chatEmpty',
   'You are sending messages too fast. Wait a minute.': 'srv.chatFast',
@@ -150,6 +152,8 @@ const PATTERNS = [
   [/^A message can have at most (\d+) characters\.$/, (m) => t('srv.chatLong', { n: m[1] })],
   [/^The photo is too big\. The limit is (\d+) MB\.$/, (m) => t('photo.big', { n: m[1] })],
   [/^The picture is too large\. Use one under (\d+) megapixels\.$/, (m) => t('photo.pixels', { n: m[1] })],
+  [/^A review can have at most (\d+) photos\.$/, (m) => t('rev.photoMax', { n: m[1] })],
+  [/^You can save at most (\d+) favourites\.$/, (m) => t('srv.favMax', { n: m[1] })],
   [/^Request was throttled\. Expected available in (\d+) seconds?\.$/, (m) => t('srv.throttled', { n: m[1] })],
   [/^Server error \((\d+)\)\.$/, (m) => t('srv.error', { code: m[1] })],
   [/^Request failed \((\d+)\)\.$/, (m) => t('srv.error', { code: m[1] })]

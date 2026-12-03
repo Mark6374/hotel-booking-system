@@ -4,14 +4,19 @@ Reading is public (visitors choose a room by what guests say).
 Writing needs a logged-in, not blocked account AND a finished stay in that room.
 """
 from django.db import IntegrityError, transaction
+from django.http import FileResponse, Http404
 from django.db.models import Avg, Count, Q
 from rest_framework import generics, serializers, status
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.parsers import MultiPartParser
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
+from . import photos, review_photos
 from .models import Booking, BookingRoom, Guest, Room, RoomType
+from .photos_api import PhotoWriteThrottle
 from .reviews import (HIDDEN, MAX_COMMENT_LENGTH, PENDING, PUBLISHED, REVIEWABLE_BOOKING_STATUSES, STATUSES,
                       RoomReview, now, public_name, rating_summary)
 from .roles import IsActiveAccount, IsAdmin, role_info
@@ -33,7 +38,7 @@ def _viewer(request):
 
 
 def _with_stay(qs):
-    return qs.select_related('booking_room__room__room_type', 'booking_room__booking__guest')
+    return qs.select_related('booking_room__room__room_type', 'booking_room__booking__guest').prefetch_related('photos')
 
 
 def review_payload(review, viewer=None, staff=False):
@@ -52,6 +57,7 @@ def review_payload(review, viewer=None, staff=False):
         'updated_at': review.updated_at.isoformat(),
         'edited': review.updated_at > review.created_at,
         'is_mine': bool(viewer and guest.guest_id == viewer.guest_id),
+        'photos': review_photos.payload(review),      # photos the guest attached (db/12_review_photos.sql)
     }
     if staff or data['is_mine']:
         data['status'] = review.status   # the owner may see that a moderator hid the review
@@ -165,6 +171,14 @@ class RoomReviewListCreateView(generics.ListAPIView):
         return Response(review_payload(review, user), status=status.HTTP_201_CREATED)
 
 
+def _own_review(request, pk):
+    review = _with_stay(RoomReview.objects).filter(pk=pk).first()
+    if review is None or review.booking_room.booking.guest_id != request.user.guest_id:
+        # the same answer for "not found" and "someone else's": do not reveal other reviews' ids
+        return None
+    return review
+
+
 class ReviewDetailView(APIView):
     """PATCH  /api/reviews/<id>/   the author edits rating / comment (not after a moderator hid it)
        DELETE /api/reviews/<id>/   the author removes her own review for good"""
@@ -172,11 +186,7 @@ class ReviewDetailView(APIView):
     throttle_classes = [ReviewWriteThrottle]
 
     def _own(self, request, pk):
-        review = _with_stay(RoomReview.objects).filter(pk=pk).first()
-        if review is None or review.booking_room.booking.guest_id != request.user.guest_id:
-            # the same answer for "not found" and "someone else's": do not reveal other reviews' ids
-            return None
-        return review
+        return _own_review(request, pk)
 
     def patch(self, request, pk):
         review = self._own(request, pk)
@@ -206,7 +216,11 @@ class ReviewDetailView(APIView):
         review = self._own(request, pk)
         if review is None:
             return _err('Review not found.', status.HTTP_404_NOT_FOUND)
-        review.delete()
+        names = review_photos.file_names(review)
+        with transaction.atomic():
+            review_photos.ReviewPhoto.objects.filter(review_id=review.review_id).delete()
+            review.delete()
+        review_photos.delete_files(names)              # files go only after the rows are gone
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -264,3 +278,71 @@ class RatingsOverviewView(APIView):
             'rooms': {str(r.room_id): row(r.avg, r.n) for r in rooms},
             'room_types': {str(t.room_type_id): row(t.avg, t.n) for t in types},
         })
+
+
+# ---------------------------------------------------------------- photos of a review (db/12_review_photos.sql)
+
+class ReviewPhotoUploadView(APIView):
+    """POST /api/reviews/<id>/photos/   multipart field "photo"; the author adds a photo (at most 3).
+    A published review goes back to Pending: the hotel checks the new photo before it is public."""
+    permission_classes = [IsActiveAccount]
+    parser_classes = [MultiPartParser]
+    throttle_classes = [PhotoWriteThrottle]
+
+    def post(self, request, pk):
+        review = _own_review(request, pk)
+        if review is None:
+            return _err('Review not found.', status.HTTP_404_NOT_FOUND)
+        if review.status == HIDDEN:
+            return _err('This review was hidden by a moderator and cannot be edited.', status.HTTP_403_FORBIDDEN)
+        try:
+            length = int(request.META.get('CONTENT_LENGTH') or 0)
+        except ValueError:
+            length = 0
+        if length > photos.MAX_UPLOAD_BYTES + 64 * 1024:
+            return _err('The photo is too big. The limit is %d MB.' % (photos.MAX_UPLOAD_BYTES // (1024 * 1024)),
+                        status.HTTP_413_REQUEST_ENTITY_TOO_LARGE)
+        uploaded = request.FILES.get('photo')
+        if uploaded is None:
+            return _err('Send the picture in the form field "photo".')
+        try:
+            review_photos.add_photo(review, uploaded)
+        except photos.PhotoError as e:
+            return _err(str(e))
+        fields = ['updated_at']
+        review.updated_at = now()
+        if review.status == PUBLISHED:
+            review.status = PENDING
+            fields.append('status')
+        review.save(update_fields=fields)
+        review = _with_stay(RoomReview.objects).get(pk=review.pk)
+        return Response(review_payload(review, request.user), status=status.HTTP_201_CREATED)
+
+
+class ReviewPhotoDeleteView(APIView):
+    """DELETE /api/reviews/<id>/photos/<photo_id>/   the author removes one of her photos."""
+    permission_classes = [IsActiveAccount]
+
+    def delete(self, request, pk, photo_id):
+        review = _own_review(request, pk)
+        photo = review and review_photos.ReviewPhoto.objects.filter(pk=photo_id, review_id=review.review_id).first()
+        if not photo:
+            return _err('Photo not found.', status.HTTP_404_NOT_FOUND)
+        review_photos.remove_photo(photo)
+        review = _with_stay(RoomReview.objects).get(pk=review.pk)
+        return Response(review_payload(review, request.user))
+
+
+class ReviewPhotoFileView(APIView):
+    """GET /api/review-photos/<name>.jpg - the picture. Public like the profile photos: an <img> cannot send
+    the Authorization header. The name is random; only people who may see the review get it."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request, name):
+        path = review_photos.file_path(name)
+        if path is None or not path.is_file():
+            raise Http404
+        response = FileResponse(open(path, 'rb'), content_type='image/jpeg')
+        response['Cache-Control'] = 'public, max-age=31536000, immutable'
+        return response

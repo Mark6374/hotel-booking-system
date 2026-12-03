@@ -56,7 +56,7 @@ export function ChatThread({ messages, mine, seenUpTo, hasMore, onOlder, emptyTe
   );
 }
 
-export function ChatComposer({ onSend, disabled, placeholder, autoFocus }) {
+export function ChatComposer({ onSend, disabled, placeholder, autoFocus, tools }) {
   const [text, setText] = useState('');
   const ref = useRef(null);
   useEffect(() => { if (autoFocus && ref.current) ref.current.focus(); }, [autoFocus]);
@@ -74,6 +74,8 @@ export function ChatComposer({ onSend, disabled, placeholder, autoFocus }) {
       <textarea id="chat-input" ref={ref} rows={1} maxLength={2000} value={text} placeholder={placeholder || t('chat.writePh')}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) send(e); }} />
+      {/* extra buttons, e.g. voice input: tools(setText) */}
+      {tools && tools((value) => { setText(value); if (ref.current) ref.current.focus(); })}
       <button type="submit" className="btn btn-primary btn-sm" disabled={disabled || !text.trim()}>{t('chat.send')}</button>
     </form>
   );

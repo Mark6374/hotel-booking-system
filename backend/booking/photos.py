@@ -97,9 +97,10 @@ def _delete_file(file_name):
 
 # ---------------------------------------------------------------- the upload
 
-def process_upload(uploaded):
-    """Checks an uploaded file and returns the bytes of the clean 512 x 512 (at most) JPEG.
-    Raises PhotoError with a message for the user."""
+def clean_image(uploaded, max_side, square=False, quality=88):
+    """Checks an uploaded picture and returns the bytes of a NEW clean JPEG (no EXIF/GPS, nothing hidden).
+    square=True crops to a centred square (profile photos); otherwise the picture keeps its shape and the
+    longest side is at most max_side (review photos). Raises PhotoError with a message for the user."""
     if uploaded.size > MAX_UPLOAD_BYTES:
         raise PhotoError('The photo is too big. The limit is %d MB.' % (MAX_UPLOAD_BYTES // (1024 * 1024)))
     try:
@@ -124,11 +125,20 @@ def process_upload(uploaded):
     else:
         img = img.convert('RGB')
 
-    side = min(AVATAR_SIZE, *img.size)                  # never enlarge a small picture
-    img = ImageOps.fit(img, (side, side), method=Image.Resampling.LANCZOS)   # centred square crop
+    if square:
+        side = min(max_side, *img.size)                 # never enlarge a small picture
+        img = ImageOps.fit(img, (side, side), method=Image.Resampling.LANCZOS)   # centred square crop
+    else:
+        img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)            # keeps the shape, never enlarges
     out = BytesIO()
-    img.save(out, 'JPEG', quality=88, optimize=True)   # a new image: no EXIF, no GPS, nothing hidden
+    img.save(out, 'JPEG', quality=quality, optimize=True)   # a new image: no EXIF, no GPS, nothing hidden
     return out.getvalue()
+
+
+def process_upload(uploaded):
+    """Checks an uploaded file and returns the bytes of the clean 512 x 512 (at most) JPEG.
+    Raises PhotoError with a message for the user."""
+    return clean_image(uploaded, AVATAR_SIZE, square=True)
 
 
 def _write_atomically(directory, file_name, data):

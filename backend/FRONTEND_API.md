@@ -16,6 +16,11 @@ mysql -u root -p < db/09_chat.sql             # support chat
 mysql -u root -p < db/10_review_moderation.sql # reviews wait for admin approval
 mysql -u root -p < db/08_profile_photo.sql    # profile photos (PHOTOS_AND_CHAT_API.md)
 mysql -u root -p < db/09_chat.sql             # chat customer <-> admin (PHOTOS_AND_CHAT_API.md)
+mysql -u root -p < db/11_login_security_notice.sql
+mysql -u root -p < db/12_review_photos.sql    # photos in reviews (REVIEWS_API.md)
+mysql -u root -p < db/13_favorites.sql        # favourite rooms (heart)
+mysql -u root -p < db/14_assistant_stats.sql  # AI assistant questions + 👍/👎 (AI_ASSISTANT.md)
+mysql -u root -p < db/15_nearby_places.sql    # places near the hotel for the AI assistant
 python manage.py seed_demo                      # guests, rooms, bookings (password demo12345)
 python manage.py seed_roles                     # admin@junipercourt.example / Admin12345, staff@junipercourt.example / Staff12345
 ```
@@ -47,6 +52,9 @@ npm run dev                                      # from the project root; Vite p
 | GET | /api/admin/accounts/ | admin | guests that have a password, with role |
 | PATCH / DELETE | /api/admin/accounts/{id}/ | admin | role, is_active / remove the login (guest row stays) |
 | POST | /api/admin/reset-demo/ | admin | runs seed_demo + seed_roles |
+| GET | /api/favorites/ | any account | `{"room_type_ids": [2, 3]}` – the hearts of this account |
+| PUT / DELETE | /api/favorites/{room_type_id}/ | any account | save / remove a heart (both can be repeated safely); answer: the new list. Visitors keep hearts in the browser, the site sends them here after login |
+| GET | /api/admin/assistant-stats/?days=30 | admin | AI assistant statistics, see AI_ASSISTANT.md |
 
 ## Forgot password (no login needed)
 

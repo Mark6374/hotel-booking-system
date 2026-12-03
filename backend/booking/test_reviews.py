@@ -13,12 +13,13 @@ from .auth import make_token
 from .login_lock import LoginLock
 from .models import Booking, BookingRoom, Guest, Payment, Room, RoomType
 from .reviews import RoomReview
+from .review_photos import ReviewPhoto
 from .reviews_api import ReviewWriteThrottle
 from .roles import GuestRole
 from .photos import GuestPhoto
 from .chat import ChatMessage, Conversation
 
-MODELS = [Guest, GuestRole, GuestPhoto, Conversation, ChatMessage, RoomType, Room, Booking, BookingRoom, Payment, RoomReview, LoginLock]
+MODELS = [Guest, GuestRole, GuestPhoto, Conversation, ChatMessage, RoomType, Room, Booking, BookingRoom, Payment, RoomReview, ReviewPhoto, LoginLock]
 TODAY = datetime.date.today()
 
 

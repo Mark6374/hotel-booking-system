@@ -6,5 +6,5 @@ class BookingConfig(AppConfig):
     name = 'booking'
 
     def ready(self):
-        # Register the models that live outside models.py (their tables come from db/08 and db/09).
-        from . import chat, photos  # noqa: F401
+        # Register the models that live outside models.py (their tables come from db/08, 09, 12-15).
+        from . import assistant_stats, chat, favorites, nearby, photos, review_photos  # noqa: F401

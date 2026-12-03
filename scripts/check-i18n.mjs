@@ -9,13 +9,14 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src'
 const NS = ['ai', 'common', 'nav', 'theme', 'lang', 'toast', 'gate', 'notice', 'net', 'footer', 'home', 'search', 'room', 'price',
   'book', 'sum', 'n', 'pay', 'v', 'f', 'method', 'log', 'confirm', 'bk', 'forbidden', 'pw', 'about', 'hotel', 'map', 'stars',
   'reg', 'reset', 'login', 'acc', 'photo', 'rev', 'staff', 'th', 'admin', 'mod', 'chat', 'cal', 'status', 'role', 'srv',
-  'roomType', 'roomDesc', 'meta', 'sec'];
+  'roomType', 'roomDesc', 'meta', 'sec', 'fav', 'voice', 'aist', 'receipt', 'stats'];
 const keyRe = new RegExp(`'((?:${NS.join('|')})\\.[A-Za-z0-9_.]+)'(?!\\s*\\+)`, 'g');
 
 // keys built at run time: 'status.' + x and so on
 const DYNAMIC = [
   'home.f1.title', 'home.f1.text', 'home.f2.title', 'home.f2.text', 'home.f3.title', 'home.f3.text',
   ...['Confirmed', 'CheckedIn', 'Completed', 'Cancelled', 'Paid', 'Refunded', 'Failed', 'Pending', 'Published', 'Hidden', 'Available', 'Maintenance'].map((s) => 'status.' + s),
+  ...['availability', 'prices', 'cancellation', 'booking', 'checkin', 'location', 'neighborhood', 'rooms', 'hotel', 'other'].map((x) => 'aist.topic.' + x),
   'role.guest', 'role.staff', 'role.admin', 'method.Card', 'method.Cash', 'method.Transfer',
   'roomType.Standard', 'roomType.Deluxe', 'roomType.Suite', 'roomDesc.Standard', 'roomDesc.Deluxe', 'roomDesc.Suite'
 ];

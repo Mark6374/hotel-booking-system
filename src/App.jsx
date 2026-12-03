@@ -3,6 +3,7 @@ import { useDb } from './hooks/useDb.js';
 import { useAuth } from './hooks/useAuth.js';
 import { todayISO, addDays, reloadDb, ref } from './db.js';
 import { loadReviewSummary } from './reviews.js';
+import './favorites.js';   // hearts on room cards follow the login (favorites.js)
 import { currentTheme, toggleTheme, subscribeTheme } from './theme.js';
 import { toast } from './toast.js';
 import { logout, canOpen, homeFor, restoreSession, ACCESS, dismissSecurityNotice } from './auth.js';
@@ -213,7 +214,7 @@ export default function App() {
             onViewMine={() => go('account')} onBookAgain={() => go('book')} />
         );
       case 'account':
-        return <AccountPage key={me.account_id} headingRef={h} me={me} onGo={go} openTab={accountTab} />;
+        return <AccountPage key={me.account_id} headingRef={h} me={me} onGo={go} openTab={accountTab} onDetails={setDetailsType} />;
       case 'staff':
         return <StaffPage headingRef={h} me={me} staffDates={staffDates} setStaffDates={setStaffDates} />;
       case 'admin':

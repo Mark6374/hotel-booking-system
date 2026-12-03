@@ -15,10 +15,12 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
 from django.db.models import Avg, Count, Q
 from django.urls import reverse
-from django.utils.html import format_html
+from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 
+from .assistant_stats import AssistantAnswer
 from .models import Booking, BookingRoom, Guest, Payment, Room, RoomType
+from .nearby import NearbyPlace
 from .reviews import HIDDEN, PENDING, PUBLISHED, RoomReview
 from .roles import ROLES, GuestRole
 from .serializers import PHONE_MESSAGE, PHONE_RE
@@ -483,8 +485,8 @@ class RoomReviewAdmin(HotelModelAdmin):
     list_select_related = ('booking_room__room__room_type', 'booking_room__booking__guest')
     actions = ('hide', 'publish')
 
-    fields = ('room', 'guest', 'stay', 'stars', 'comment_text', 'created_at', 'updated_at', 'status')
-    readonly_fields = ('room', 'guest', 'stay', 'stars', 'comment_text', 'created_at', 'updated_at')
+    fields = ('room', 'guest', 'stay', 'stars', 'comment_text', 'photos', 'created_at', 'updated_at', 'status')
+    readonly_fields = ('room', 'guest', 'stay', 'stars', 'comment_text', 'photos', 'created_at', 'updated_at')
 
     def has_add_permission(self, request):
         return False                      # reviews come from guests with a finished stay
@@ -509,6 +511,15 @@ class RoomReviewAdmin(HotelModelAdmin):
     @admin.display(description='Comment')
     def comment_text(self, obj):
         return format_html('<div class="hb-comment">{}</div>', obj.comment) if obj.comment else '—'
+
+    @admin.display(description='Photos')
+    def photos(self, obj):
+        items = list(obj.photos.all())
+        if not items:
+            return '—'
+        return format_html_join('', '<a href="{}" target="_blank" rel="noopener"><img src="{}" alt="" '
+                                'style="height:110px;margin:0 8px 8px 0;border-radius:6px"></a>',
+                                ((p.url, p.url) for p in items))
 
     @admin.display(description='Comment')
     def excerpt(self, obj):
@@ -536,6 +547,36 @@ class RoomReviewAdmin(HotelModelAdmin):
     @admin.action(description='Approve / publish selected reviews', permissions=['change'])
     def publish(self, request, queryset):
         self._set_status(request, queryset, PUBLISHED)
+
+
+# ======================================================================= AI assistant
+
+@admin.register(NearbyPlace)
+class NearbyPlaceAdmin(HotelModelAdmin):
+    """Cafes, transport, sights near the hotel. The AI assistant recommends ONLY what is in this list."""
+    list_display = ('name', 'category', 'walk_minutes', 'distance_m', 'is_active', 'sort_order')
+    list_editable = ('is_active', 'sort_order')
+    list_filter = ('category', 'is_active')
+    search_fields = ('name', 'description', 'address')
+    fields = ('name', 'category', 'description', 'address', 'walk_minutes', 'distance_m', 'is_active', 'sort_order')
+
+
+@admin.register(AssistantAnswer)
+class AssistantAnswerAdmin(ReadOnlyMixin, HotelModelAdmin):
+    """What guests asked the AI assistant (no account or IP is stored) and how they rated the answer."""
+    list_display = ('answer_id', 'created_at', 'topic', 'lang', 'short_question', 'thumb')
+    list_filter = ('topic', 'rating', 'lang', 'created_at')
+    date_hierarchy = 'created_at'
+    search_fields = ('question', 'reply')
+    fields = ('created_at', 'topic', 'lang', 'tools', 'question', 'reply', 'rating', 'rated_at')
+
+    @admin.display(description='Question')
+    def short_question(self, obj):
+        return (obj.question[:70] + '…') if len(obj.question) > 70 else obj.question
+
+    @admin.display(description='Rating', ordering='rating')
+    def thumb(self, obj):
+        return {1: '👍', -1: '👎'}.get(obj.rating, '—')
 
 
 # ======================================================================= audit trail
