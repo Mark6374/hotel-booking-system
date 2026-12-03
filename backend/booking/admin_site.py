@@ -19,6 +19,7 @@ SECTIONS = (
     ('Front desk', ('Booking', 'Payment')),
     ('Rooms', ('Room', 'RoomType')),
     ('Guests and reviews', ('Guest', 'GuestRole', 'RoomReview')),
+    ('AI assistant', ('NearbyPlace', 'AssistantAnswer')),
 )
 
 
@@ -44,10 +45,16 @@ class HotelAdminSite(admin.AdminSite):
                 out.append(app)
                 continue
             by_name = {m['object_name']: m for m in app['models']}
+            placed = set()
             for title, names in SECTIONS:
                 models = [by_name[n] for n in names if n in by_name]
+                placed.update(names)
                 if models:
                     out.append({**app, 'name': title, 'models': models})
+            # a model added later but not put in SECTIONS must not disappear from the menu
+            rest = [m for n, m in by_name.items() if n not in placed]
+            if rest:
+                out.append({**app, 'name': 'Other', 'models': rest})
         return out
 
     # ------------------------------------------------ login protection
