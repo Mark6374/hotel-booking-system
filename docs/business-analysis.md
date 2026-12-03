@@ -1,6 +1,6 @@
 # Business analysis pack
 
-**Author:** 23B070994 (Meruyert Adiletkyzy) — project manager, business and system analyst · **As of:** 4 Dec 2026
+**Author:** 23B070994 (Meruyert Adiletkyzy) — project manager, business and system analyst
 
 Juniper Court is one hotel's own booking site and front-desk tool: a guest finds a free room, books and pays in one step, and staff run rooms, bookings, payments and reviews in one place, with no platform commission.
 
@@ -209,22 +209,22 @@ All automated suites pass on the current main branch; the December features are 
 
 The decisions that shape the system, newest first; each names what was rejected so the reason stays visible.
 
-| Date | Decision | Why | Rejected alternative |
-| --- | --- | --- | --- |
-| 4 Dec 2026 | Keep the nearby places list in git (`backend/db/nearby_places.json`, export / load commands) | Every team member and the demo machine get the same list with one command | Each person types the places by hand |
-| 3 Dec 2026 | Keep the browser-made PDF receipt (pdfmake) and drop a second, server-made voucher | One clear button per booking; the receipt already covers EN, RU, KK | Two PDF buttons doing almost the same |
-| 3 Dec 2026 | AI log stores only question, answer and topic; rating uses a signed token | Admin learns what is asked without seeing who asked | Store account and IP with each question |
-| 3 Dec 2026 | Review photos are moderated like text, re-encoded, EXIF/GPS removed, max 3 | Stops spam and leaking a guest's location | Publish photos at once |
-| 3 Dec 2026 | Voice input via the browser's speech recognition | Free, no audio reaches our server, works in Chrome, Edge, Safari | Send audio to a paid speech API |
-| 3 Dec 2026 | Assistant names nearby places only from the hotel's own list | A language model invents cafes and bus numbers; the hotel answers for what it recommends | Let the model answer from general knowledge |
-| 27 Nov 2026 | AI assistant on the Groq free plan, read-only tools over the database | Costs nothing for the course; real availability; it cannot book or see guest data | Paid model; giving the model booking rights |
-| 20 Nov 2026 | Lock an account for 15 min after 5 wrong passwords | Blocks password guessing without a support process | CAPTCHA (needs a third-party service) |
-| Nov 2026 | Reviews only after a completed stay and only after admin approval | Verified stays, no fake or rude reviews on the site | Open reviews for anyone |
-| Nov 2026 | Backend on Django + MySQL with triggers for business rules | One framework for API, admin panel and chat; the database itself refuses double booking | Node.js + PostgreSQL prototype from early November |
-| 12 Nov 2026 | Target payment Kaspi QR; simulated in this release | Survey: local payment preference; a real bank contract is out of course scope | Only card payment |
-| 4 Nov 2026 | Three roles: guest, staff, admin, each with its own pages | Least privilege; matches the role and access matrix | One admin role for all hotel staff |
-| 3 Nov 2026 | Save booking, rooms and payment in one transaction | A room is never taken without payment and never sold twice | Save the booking first, payment later |
-| 1 Nov 2026 | Prioritise with MoSCoW | Fixed Week 15 deadline: protect the booking core first | Build features in the order they come |
+| Decision | Why | Rejected alternative |
+| --- | --- | --- |
+| Keep the nearby places list in git (`backend/db/nearby_places.json`, export / load commands) | Every team member and the demo machine get the same list with one command | Each person types the places by hand |
+| Keep the browser-made PDF receipt (pdfmake) and drop a second, server-made voucher | One clear button per booking; the receipt already covers EN, RU, KK | Two PDF buttons doing almost the same |
+| AI log stores only question, answer and topic; rating uses a signed token | Admin learns what is asked without seeing who asked | Store account and IP with each question |
+| Review photos are moderated like text, re-encoded, EXIF/GPS removed, max 3 | Stops spam and leaking a guest's location | Publish photos at once |
+| Voice input via the browser's speech recognition | Free, no audio reaches our server, works in Chrome, Edge, Safari | Send audio to a paid speech API |
+| Assistant names nearby places only from the hotel's own list | A language model invents cafes and bus numbers; the hotel answers for what it recommends | Let the model answer from general knowledge |
+| AI assistant on the Groq free plan, read-only tools over the database | Costs nothing for the course; real availability; it cannot book or see guest data | Paid model; giving the model booking rights |
+| Lock an account for 15 min after 5 wrong passwords | Blocks password guessing without a support process | CAPTCHA (needs a third-party service) |
+| Reviews only after a completed stay and only after admin approval | Verified stays, no fake or rude reviews on the site | Open reviews for anyone |
+| Backend on Django + MySQL with triggers for business rules | One framework for API, admin panel and chat; the database itself refuses double booking | Node.js + PostgreSQL prototype from early November |
+| Target payment Kaspi QR; simulated in this release | Survey: local payment preference; a real bank contract is out of course scope | Only card payment |
+| Three roles: guest, staff, admin, each with its own pages | Least privilege; matches the role and access matrix | One admin role for all hotel staff |
+| Save booking, rooms and payment in one transaction | A room is never taken without payment and never sold twice | Save the booking first, payment later |
+| Prioritise with MoSCoW | Fixed Week 15 deadline: protect the booking core first | Build features in the order they come |
 
 ## Risks and risk decisions
 
