@@ -6,7 +6,7 @@ Juniper Court is one hotel's own booking site and front-desk tool: a guest finds
 
 **Status: built and merged.** All 11 project objectives are delivered and all 18 functional requirements in scope run on the main branch; 208 backend tests, 42 website tests, 27 database tests and 5 API checks pass.
 
-Contents: [Overview](#overview) · [Delivery status](#delivery-status) · [Stakeholders](#stakeholders) · [User evidence](#user-evidence) · [Requirements](#requirements) · [Priorities](#priorities) · [Process model](#process-model) · [Acceptance criteria](#acceptance-criteria) · [Acceptance tests](#acceptance-tests) · [Decisions log](#decisions-log) · [Risks](#risks-and-risk-decisions) · [Rollout plan](#rollout-plan)
+Contents: [Overview](#overview) · [Delivery status](#delivery-status) · [Stakeholders](#stakeholders) · [User evidence](#user-evidence) · [Requirements](#requirements) · [Priorities](#priorities) · [Process model](#process-model) · [Acceptance criteria](#acceptance-criteria) · [Acceptance tests](#acceptance-tests) · [Decisions log](#decisions-log) · [Risks](#risks-and-risk-decisions)
 
 ## Overview
 
@@ -286,7 +286,7 @@ With the system built, most risks are closed; the ones left open are watched unt
 
 | ID | Risk | Likelihood | Impact | Decision | Response | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R-11 | Demo fails on the defence day (wrong port, old server still running, missing AI key, scripts not run) | Medium | High | Mitigate | Rehearse from a clean clone with the rollout checklist; screenshots as a fallback | PM / analyst | Open |
+| R-11 | Demo fails on the defence day (wrong port, old server still running, missing AI key, scripts not run) | Medium | High | Mitigate | Rehearse from a clean clone using the run steps in the README; screenshots as a fallback | PM / analyst | Open |
 | R-02 | A commit breaks main | Medium | High | Mitigate | Changes only through pull requests (PR #1 … #4); all backend tests run before every merge | Team | Mitigated |
 | R-03 | The AI assistant gives a wrong or invented answer | Medium | Medium | Mitigate | Read-only tools, facts only from the database and the hotel's lists (17 nearby places), 👎 answers reviewed weekly | PM / analyst | Mitigated |
 | R-05 | Account takeover, especially an admin account | Low | High | Mitigate now, MFA later | Hashed passwords, lock after 5 tries, rate limits, failed-login notice; MFA for admin after Week 15 | Security | Accepted for this release |
@@ -298,39 +298,3 @@ With the system built, most risks are closed; the ones left open are watched unt
 | R-08 | Abusive or private photos in reviews | — | Medium | Mitigate | Admin approval before publishing; EXIF/GPS removed; 3 photos max | Admin | Closed |
 | R-09 | Double booking under simultaneous payments | — | High | Avoid | Rooms locked inside one transaction; database triggers refuse overlaps | Backend | Closed |
 | R-10 | Frontend and backend not integrated by Week 15 | — | High | Avoid | Single Django API used by the React site | Frontend | Closed |
-
-## Rollout plan
-
-A release goes out only when all automated tests pass and the checklist below works on a clean machine; if anything fails, main is reverted to the last good commit.
-
-**Release status.** Every feature is on the main branch (last commit 35533cf, 4 Dec). The release was run on a second machine (MacBook, MySQL 8) on 3–4 Dec: scripts 07–15, admin groups, login, AI assistant and nearby places all worked after the steps below.
-
-**Release steps**
-
-1. Merge through a pull request; the backend test suite (208 tests) and the i18n check pass.
-2. Update the code: `git pull`.
-3. Database: run the SQL scripts in order, 02 → 04 … 15 (all except 02 are safe to re-run), then `python manage.py migrate` and `python manage.py setup_admin_groups`.
-4. Data: `seed_demo` and `seed_roles` for a demo machine only; `load_nearby_places` everywhere.
-5. Settings: `backend/.env` holds the MySQL user and password and `GROQ_API_KEY`; never committed.
-6. Start: `python manage.py runserver` (port 8000 must be free) and `npm install` + `npm run dev` (port 5173).
-7. Smoke check (below), then tell the team in the chat that the release is live.
-
-**Smoke check (10 minutes, go / no-go)**
-
-- [ ] Visitor searches 10–13 Dec and sees free rooms in EN, RU, KK
-- [ ] Guest books and pays; booking appears in My account with a PDF receipt
-- [ ] Staff log in without errors, check the booking in and out
-- [ ] Guest writes a review with a photo; admin publishes it
-- [ ] AI assistant answers a room question and a nearby-places question; 👎 appears in admin statistics
-- [ ] A wrong password 5 times locks the account
-
-**Rollback.** Revert the merge commit on main (`git revert`) and restart both servers. The new SQL scripts only add tables and columns, so the previous code keeps working on the newer database; no data is lost.
-
-**After release.** Each week: read the answers rated 👎 and add missing facts; run `prune_assistant_log --days 180` monthly; log finished work in the Notion task board.
-
-**After Week 15 (backlog, in order).**
-
-1. Real online payment through a bank (FR-19).
-2. MFA for admin and staff accounts (R-05).
-3. Flexible check-in hours and day-use stays, asked for in the survey.
-4. Support for more than one hotel.
