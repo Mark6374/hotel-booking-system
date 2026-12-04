@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import frontend_api as v
 from . import password_reset as pr
+from . import promo
 
 urlpatterns = [
     path('auth/password-reset/', pr.PasswordResetRequestView.as_view()),
@@ -17,4 +18,9 @@ urlpatterns = [
     path('admin/accounts/', v.AccountListView.as_view()),
     path('admin/accounts/<int:pk>/', v.AccountAdminView.as_view()),
     path('admin/reset-demo/', v.ResetDemoView.as_view()),
+    # week 14: promo codes and discounts (booking/promo.py)
+    path('promo/check/', promo.PromoCheckView.as_view()),
+    path('booking-discounts/', promo.BookingDiscountListView.as_view()),
+    path('admin/promo-codes/', promo.AdminPromoListView.as_view()),
+    path('admin/promo-codes/<int:pk>/', promo.AdminPromoDetailView.as_view()),
 ]

@@ -14,7 +14,7 @@
 | 24B031748 | [Mark6374](https://github.com/Mark6374) | Frontend (React): all pages, roles (guest / staff / admin), login, themes, notifications, reviews and moderation, support chat on the site, staff statistics, PDF receipts; connected the site to the Django API |
 | 24B032103 | [wwsqpor](https://github.com/wwsqpor) | Backend: data normalization, registration and authorization, room comments, technical support chat, password reset logic |
 | 23B070994 | [m-adiletkyzy](https://github.com/m-adiletkyzy) | IT project manager, system and business analyst, AI-assisted development: Customer Development survey (25 answers), user flow, requirements and business analysis pack, project documents in `docs/`, price calendar; AI assistant in the support chat (PR #1) with voice input, nearby places, answer rating and admin statistics; review photos and favourite rooms (PR #2–#4); `seed/` script |
-| 24B032036 | — | Testing and use cases: backend and frontend test reports, limited login attempts, failed-login notice |
+| 24B032036 | — | Testing and use cases: backend and frontend test reports, limited login attempts, failed-login notice, promo codes and discounts (`booking/promo.py`, `db/16_promo_codes.sql`, 25 tests) |
 | 24B032040 | [Khydyr](https://github.com/Kydyr-pp2)| Frontend–backend connection and security, password reset, hotel map, Docker file |
 | 24B032041 | [ilyas](https://github.com/iliyastabyngalyyev)| Database connection (SQL), load test (50–60 users per minute), languages, CI/CD |
 
@@ -43,7 +43,7 @@ bash seed/load_demo_data.sh       # then start the backend (step 2, last line) a
 
 # 1. Database
 mysql -u root -p < backend/db/02_normalized_schema.sql      # creates hotel_booking
-for f in backend/db/0[4-9]_*.sql backend/db/1[0-5]_*.sql; do mysql -u root -p hotel_booking < "$f"; done
+for f in backend/db/0[4-9]_*.sql backend/db/1[0-6]_*.sql; do mysql -u root -p hotel_booking < "$f"; done
 
 # 2. Backend  (http://127.0.0.1:8000)
 cd backend

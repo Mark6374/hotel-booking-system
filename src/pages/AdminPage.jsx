@@ -11,6 +11,7 @@ import AdminReviews from '../components/AdminReviews.jsx';
 import AdminChat from '../components/AdminChat.jsx';
 import AdminAssistant from '../components/AdminAssistant.jsx';
 import Avatar from '../components/Avatar.jsx';
+import AdminPromos from '../components/AdminPromos.jsx';
 
 const SECTIONS = [
   { id: 'overview', label: 'admin.s.overview' },
@@ -19,6 +20,7 @@ const SECTIONS = [
   { id: 'chat', label: 'admin.s.chat' },
   { id: 'ai', label: 'admin.s.ai' },
   { id: 'prices', label: 'admin.s.prices' },
+  { id: 'promos', label: 'promo.menu' },
   { id: 'data', label: 'admin.s.data' }
 ];
 
@@ -256,6 +258,7 @@ function Data() {
   }
 
   const tables = TABLES.map((name) => ({ name, data: db[name] }))
+    .concat([{ name: 'booking_discount', data: db.booking_discount || [] }])   // week 14
     .concat([{ name: 'guest_role (' + t('admin.websiteAccounts') + ')', data: accounts }]);
 
   return (
@@ -337,6 +340,7 @@ export default function AdminPage({ headingRef, me }) {
         {section === 'chat' && <AdminChat />}
         {section === 'ai' && <AdminAssistant />}
         {section === 'prices' && <Prices />}
+        {section === 'promos' && <AdminPromos />}
         {section === 'data' && <Data />}
       </div>
     </div>

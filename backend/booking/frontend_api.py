@@ -14,7 +14,7 @@ from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from . import chat, login_lock
+from . import chat, login_lock, promo
 from .models import Booking, BookingRoom, Guest, Payment, Room, RoomType
 from .roles import ROLES, GuestRole, IsActiveAccount, IsAdmin, IsStaff, account_payload, role_info
 from .photos import GuestPhoto, photo_urls, prune_orphans
@@ -83,6 +83,7 @@ class BookingRequestSerializer(serializers.Serializer):
     first_name = serializers.CharField(max_length=50, required=False)
     last_name = serializers.CharField(max_length=50, required=False)
     phone = serializers.CharField(max_length=20, required=False)
+    promo_code = serializers.CharField(max_length=40, required=False, allow_blank=True, default='')  # week 14
 
     def validate_phone(self, value):
         # the phone sent with a booking is saved into the account, so check it too
@@ -195,6 +196,16 @@ class CreateBookingView(APIView):
                     return total
                 total = step('Insert one room line for each room', lines)
 
+                # week 14: 7+ nights and promo code (booking/promo.py). Counted here, never taken from the site.
+                discount = None
+                if promo.clean_code(d['promo_code']) or (nights >= promo.LONG_STAY_NIGHTS and promo.tables_exist()):
+                    def apply_discount():
+                        try:
+                            return promo.apply(booking, g, total, nights, d['promo_code'])
+                        except promo.PromoError as e:
+                            raise _Rollback(str(e))
+                    total, discount = step('Apply the discount (7+ nights, promo code)', apply_discount)
+
                 def pay():
                     if d['payment_method'] == 'Card' and d['card_number'].endswith('0000'):
                         raise _Rollback('The bank declined this card.')
@@ -209,7 +220,7 @@ class CreateBookingView(APIView):
 
         log.append({'label': 'COMMIT', 'ok': True, 'final': True,
                     'detail': 'Booking, rooms, and payment saved together.'})
-        return Response({'ok': True, 'booking_id': booking.booking_id, 'total': str(total), 'log': log},
+        return Response({'ok': True, 'booking_id': booking.booking_id, 'total': str(total), 'discount': discount, 'log': log},
                         status=status.HTTP_201_CREATED)
 
 
@@ -350,6 +361,7 @@ class ResetDemoView(APIView):
         kept = _registered_accounts()
         call_command('seed_demo')
         call_command('seed_roles')
+        promo.seed_demo_codes()  # week 14: the demo promo codes again
         _restore_accounts(kept)
         prune_orphans()          # photo files of the wiped demo guests
         return Response({'ok': True, 'kept_accounts': len(kept)})

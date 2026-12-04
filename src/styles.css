@@ -1501,3 +1501,23 @@ td .badge + .badge { margin-left: 4px; }
 /* the send button must not take the whole row on phones (the global mobile .btn is 100% wide) */
 .chat-composer .btn { width: auto; flex: none; }
 .chat-composer textarea { min-width: 0; }
+
+/* ---------- promo codes and discounts (week 14, 24B032036) ---------- */
+.promo-row { display: flex; gap: 10px; align-items: flex-end; }
+.promo-row .field { flex: 1; margin: 0; }
+.promo-row input { text-transform: uppercase; letter-spacing: .04em; }
+.promo-applied { display: flex; align-items: center; gap: 12px; margin: 0; }
+.promo-chip { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--good-bg); color: var(--good-ink); font-weight: 700; letter-spacing: .03em; }
+.sum-discount { display: grid; gap: 6px; margin-bottom: 8px; }
+.sum-discount .old-price { text-decoration: line-through; color: var(--muted); }
+.sum-discount .discount-line { color: var(--good); }
+.promo-tip { margin-top: 8px; }
+.discount-note strong { color: var(--good); }
+.promo-form h3 { margin-top: 0; }
+.promo-form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .promo-form-grid { grid-template-columns: 1fr 1fr; } }
+.promo-form { margin-bottom: 20px; }
+.promo-state { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+.promo-active { background: var(--good-bg); color: var(--good-ink); }
+.promo-off { background: var(--panel); color: var(--muted); }
+.promo-expired, .promo-usedUp { background: var(--warn-bg); color: var(--warn); }

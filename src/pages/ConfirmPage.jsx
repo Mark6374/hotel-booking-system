@@ -23,6 +23,7 @@ export default function ConfirmPage({ headingRef, result, email, onViewMine, onB
             <span>{t('bk.dates')} <strong>{t('bk.range', { from: fmtDate(b.check_in), to: fmtDate(b.check_out) })}</strong></span>
             <span>{t('bk.rooms')} <strong>{d.rooms.join(', ')}</strong></span>
             <span>{t('confirm.paid')} <strong>{money(d.total)}</strong> · {d.pay ? t('method.' + d.pay.payment_method) : ''}</span>
+            {d.discount && <span className="discount-note">{t('promo.saved')} <strong>−{money(d.discount.discount_amount)}</strong>{d.discount.code ? ' · ' + d.discount.code : ''}</span>}
           </div>
           <p className="muted">{t('confirm.emailNote', { email })}</p>
           <div className="tx-box tx-ok"><h3>{t('confirm.dbDid')}</h3><RenderLog log={result.log} /></div>

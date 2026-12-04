@@ -81,6 +81,7 @@ const NORMALIZE = {
 function empty() {
   const d = { loaded: false, error: '' };
   TABLES.forEach((t) => { d[t] = []; });
+  d.booking_discount = [];
   return d;
 }
 
@@ -104,10 +105,15 @@ let reloadSeq = 0;
 export async function reloadDb() {
   const seq = ++reloadSeq;
   try {
-    const rows = await Promise.all(TABLES.map((t) => api(ENDPOINTS[t])));
+    const [rows, discounts] = await Promise.all([
+      Promise.all(TABLES.map((t) => api(ENDPOINTS[t]))),
+      // week 14: discounts (db/16). An old database without the table simply has none.
+      api('/booking-discounts/').catch(() => [])
+    ]);
     if (seq !== reloadSeq) return db;
     const next = { loaded: true, error: '' };
     TABLES.forEach((t, i) => { next[t] = rows[i].map(NORMALIZE[t]); });
+    next.booking_discount = (discounts || []).map((r) => ({ ...r, list_total: num(r.list_total), discount_amount: num(r.discount_amount) }));
     db = next;
   } catch (e) {
     if (seq !== reloadSeq) return db;
@@ -185,7 +191,15 @@ export function bookingDetails(b) {
   });
   const pays = db.payment.filter((p) => p.booking_id === b.booking_id);
   const pay = pays.length ? pays[pays.length - 1] : null;
-  return { n, total, rooms, pay };
+  // week 14: the price after the discount (7+ nights / promo code)
+  const discount = discountOf(b.booking_id);
+  const listTotal = total;
+  if (discount) total = listTotal - discount.discount_amount;
+  return { n, total, rooms, pay, listTotal, discount };
+}
+
+export function discountOf(bookingId) {
+  return (db.booking_discount || []).find((x) => x.booking_id === bookingId) || null;
 }
 
 /* ---------- Transaction: book rooms and pay (runs on the server) ---------- */
@@ -203,11 +217,12 @@ export async function runBookingTransaction(req) {
         card_number: req.cardDigits,
         first_name: req.guest.first_name,
         last_name: req.guest.last_name,
-        phone: req.guest.phone
+        phone: req.guest.phone,
+        promo_code: req.promoCode || ''
       }
     });
     await reloadDb();
-    return { ok: true, bookingId: r.booking_id, log: r.log, total: Number(r.total) };
+    return { ok: true, bookingId: r.booking_id, log: r.log, total: Number(r.total), discount: r.discount || null };
   } catch (e) {
     if (e.status === 409) await reloadDb(); // someone else may have taken the room
     return { ok: false, message: e.message, log: (e.data && e.data.log) || [] };

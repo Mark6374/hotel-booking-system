@@ -78,7 +78,7 @@ class Command(BaseCommand):
             cur.execute('SET FOREIGN_KEY_CHECKS=0')
             existing = connection.introspection.table_names(cur)
             for table in ('chat_message', 'chat_conversation', 'guest_photo', 'login_lock', 'review_photo',
-                          'favorite_room_type', 'room_review', 'payment',
+                          'favorite_room_type', 'room_review', 'booking_discount', 'payment',
                           'booking_room', 'booking', 'room', 'room_type', 'guest'):
                 if table in existing:      # the optional tables exist only after db/06, 07, 08 and 09
                     cur.execute(f'TRUNCATE TABLE {table}')

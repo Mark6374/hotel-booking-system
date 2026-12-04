@@ -137,7 +137,20 @@ const SERVER = {
   'Insert one room line for each room': 'log.rooms',
   'Insert the payment': 'log.payment',
   'Booking, rooms, and payment saved together.': 'log.commitText',
-  'Nothing was saved, so no room is blocked without payment.': 'log.rollbackText'
+  'Nothing was saved, so no room is blocked without payment.': 'log.rollbackText',
+  // week 14: promo codes
+  'Enter a promo code.': 'promo.enter',
+  'Promo code not found.': 'promo.srv.notFound',
+  'This promo code is switched off.': 'promo.srv.off',
+  'This promo code has expired.': 'promo.srv.expired',
+  'This promo code has been used up.': 'promo.srv.usedUp',
+  'You have already used this promo code.': 'promo.srv.usedByYou',
+  'A code is 3-20 Latin letters or digits.': 'promo.srv.badCode',
+  'The discount must be from 1 to 50 %.': 'promo.srv.badPercent',
+  'The end date cannot be in the past.': 'promo.srv.pastDate',
+  'The number of uses must be 1 or more.': 'promo.srv.badMax',
+  'This code already exists.': 'promo.srv.exists',
+  'Apply the discount (7+ nights, promo code)': 'promo.srv.logStep'
 };
 
 /* Texts with numbers or names inside */

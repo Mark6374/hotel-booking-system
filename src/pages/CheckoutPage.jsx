@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { getSelection, validateSearch, money, runBookingTransaction, fmtDate, getDb, typeName } from '../db.js';
 import { PHONE_RE } from '../auth.js';
 import { t, tn, serverText } from '../i18n/index.js';
+import { checkPromo, discountFor, LONG_STAY_NIGHTS, LONG_STAY_PERCENT, MAX_PERCENT } from '../promo.js';
 
 function SummaryDates({ s, n }) {
   return (
@@ -47,6 +48,29 @@ export default function CheckoutPage({ headingRef, me, search, sel, onBack, onPa
   const [errors, setErrors] = useState(emptyErrors);
   const [failure, setFailure] = useState(null);
   const [busy, setBusy] = useState(false);
+
+  // week 14: promo code and 7+ nights discount
+  const [promoInput, setPromoInput] = useState('');
+  const [promo, setPromo] = useState(null);         // { code, percent } after "Apply"
+  const [promoError, setPromoError] = useState('');
+  const [promoBusy, setPromoBusy] = useState(false);
+  const disc = discountFor(sel2.n, sel2.total, promo ? promo.percent : 0);
+
+  async function applyPromo() {
+    setPromoError('');
+    if (!promoInput.trim()) { setPromoError(t('promo.enter')); return; }
+    setPromoBusy(true);
+    try {
+      const r = await checkPromo(promoInput);
+      setPromo({ code: r.code, percent: r.percent });
+      setPromoInput('');
+    } catch (e) {
+      setPromo(null);
+      setPromoError(e.message);
+    } finally {
+      setPromoBusy(false);
+    }
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -101,9 +125,10 @@ export default function CheckoutPage({ headingRef, me, search, sel, onBack, onPa
       ci: search.ci,
       co: search.co,
       rooms,
-      total: sel2.total,
+      total: disc.total,
       method: v.method,
-      cardDigits: v.cardDigits
+      cardDigits: v.cardDigits,
+      promoCode: promo ? promo.code : ''
     });
 
     setBusy(false);
@@ -177,6 +202,28 @@ export default function CheckoutPage({ headingRef, me, search, sel, onBack, onPa
             )}
           </fieldset>
 
+          <fieldset className="promo-box">
+            <legend>{t('promo.legend')}</legend>
+            {promo ? (
+              <p className="promo-applied" id="promo-applied">
+                <span className="promo-chip">{promo.code} · −{promo.percent}%</span>
+                <button type="button" className="link-btn" onClick={() => { setPromo(null); setPromoError(''); }}>{t('promo.remove')}</button>
+              </p>
+            ) : (
+              <div className="promo-row">
+                <div className="field">
+                  <label htmlFor="promo" className="sr">{t('promo.legend')}</label>
+                  <input type="text" id="promo" maxLength={20} autoComplete="off" placeholder={t('promo.placeholder')}
+                    aria-describedby="err-promo" aria-invalid={promoError ? 'true' : undefined} value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(); } }} />
+                </div>
+                <button type="button" className="btn btn-ghost" onClick={applyPromo} disabled={promoBusy}>{t(promoBusy ? 'promo.checking' : 'promo.apply')}</button>
+              </div>
+            )}
+            <p className="field-error" id="err-promo" role="alert">{promoError}</p>
+          </fieldset>
+
           {failure && (
             <div className="tx-box tx-fail" role="alert">
               <h3>{t('pay.notSaved')}</h3>
@@ -200,7 +247,17 @@ export default function CheckoutPage({ headingRef, me, search, sel, onBack, onPa
             </div>
           ))}
           <hr />
-          <div className="sum-line"><span>{t('sum.total')}</span><span className="sum-total">{money(sel2.total)}</span></div>
+          {disc.amount > 0 && (
+            <div className="sum-discount" id="sum-discount">
+              <div className="sum-line"><span>{t('promo.before')}</span><span className="old-price">{money(sel2.total)}</span></div>
+              {disc.longPct > 0 && <div className="sum-line"><span>{t('promo.longStay', { n: LONG_STAY_NIGHTS })}</span><span>−{disc.longPct}%</span></div>}
+              {promo && <div className="sum-line"><span>{t('promo.code', { code: promo.code })}</span><span>−{promo.percent}%</span></div>}
+              {disc.capped && <p className="hint">{t('promo.capped', { n: MAX_PERCENT })}</p>}
+              <div className="sum-line discount-line"><span>{t('promo.discount')}</span><strong>−{money(disc.amount)}</strong></div>
+            </div>
+          )}
+          <div className="sum-line"><span>{t('sum.total')}</span><span className="sum-total">{money(disc.total)}</span></div>
+          {sel2.n < LONG_STAY_NIGHTS && <p className="hint promo-tip">{t('promo.tip', { n: LONG_STAY_NIGHTS, pct: LONG_STAY_PERCENT })}</p>}
         </aside>
       </div>
     </>

@@ -11,7 +11,7 @@ if [ -n "${MYSQL_PASSWORD:-}" ]; then MYSQL+=("-p${MYSQL_PASSWORD}"); fi
 
 echo "1/3 Database tables, triggers and rules (backend/db/02, 04-15)"
 "${MYSQL[@]}" < backend/db/02_normalized_schema.sql
-for f in backend/db/0[4-9]_*.sql backend/db/1[0-5]_*.sql; do
+for f in backend/db/0[4-9]_*.sql backend/db/1[0-6]_*.sql; do
   "${MYSQL[@]}" hotel_booking < "$f" > /dev/null
 done
 

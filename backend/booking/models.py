@@ -112,3 +112,6 @@ class Payment(models.Model):
 
 # Login protection table (backend/db/07_login_lock.sql); imported here so Django registers the model.
 from .login_lock import LoginLock  # noqa: E402,F401
+
+# Promo codes and discounts (backend/db/16_promo_codes.sql), week 14.
+from .promo import BookingDiscount, PromoCode  # noqa: E402,F401

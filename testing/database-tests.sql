@@ -1,5 +1,5 @@
 -- =====================================================================
---  HOTEL BOOKING SYSTEM  -  DATABASE TESTS (27 tests, DB-01 ... DB-27)
+--  HOTEL BOOKING SYSTEM  -  DATABASE TESTS (32 tests, DB-01 ... DB-32)
 --
 --  Tester   : 24B032036 (Tester / Backend)
 --  Database : hotel_booking (MySQL 8.0.16 or newer)
@@ -14,7 +14,8 @@
 --     3. 03_migrate_unnormalized_to_normalized.sql (repo wwsqpor/Hotel-Booking-System)
 --     4. backend/db/04_add_guest_role.sql
 --     5. backend/db/05_business_rules.sql        (without it DB-25..27 FAIL)
---     6. testing/database-tests.sql              <- this file
+--     6. backend/db/16_promo_codes.sql           (week 14, without it DB-28..32 FAIL)
+--     7. testing/database-tests.sql              <- this file
 --
 --  What it does:
 --     PART A  checks that the migrated data is correct (SELECT only)
@@ -254,6 +255,29 @@ CALL expect_rejected('DB-26', '5 guests in a Standard room (capacity 2)',
 
 CALL expect_rejected('DB-27', 'New booking with check-in in the past (2020)',
   "INSERT INTO booking (guest_id, check_in, check_out, status) VALUES (1, '2020-01-01', '2020-01-03', 'Confirmed')");
+
+
+-- =====================================================================
+--  PART D. Promo codes and discounts (week 14, backend/db/16_promo_codes.sql)
+--  The backend checks the rules too (booking/promo.py); the database is the
+--  last guard if a program sends a wrong discount.
+-- =====================================================================
+
+CALL expect_rejected('DB-28', 'Promo code with 60 % off (limit 50 %)',
+  "INSERT INTO promo_code (code, percent) VALUES ('MEGA60', 60)");
+
+CALL expect_rejected('DB-29', 'Promo code with small letters and a space',
+  "INSERT INTO promo_code (code, percent) VALUES ('free stay', 10)");
+
+CALL expect_rejected('DB-30', 'The same promo code twice',
+  "INSERT INTO promo_code (code, percent) VALUES ('STUDENT10', 5)");
+
+-- Booking 1 costs $180; a discount of $100 is more than half of it
+CALL expect_rejected('DB-31', 'Discount bigger than half of the price',
+  "INSERT INTO booking_discount (booking_id, list_total, discount_amount) VALUES (1, 180, 100)");
+
+CALL expect_rejected('DB-32', 'Discount for a booking that does not exist',
+  "INSERT INTO booking_discount (booking_id, list_total, discount_amount) VALUES (999, 180, 18)");
 
 
 -- =====================================================================

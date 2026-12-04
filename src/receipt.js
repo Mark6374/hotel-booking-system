@@ -3,7 +3,7 @@
    so they are loaded only when someone presses "Download receipt". The receipt is
    written in the language the site is shown in. */
 
-import { getDb, nights, fmtDate, money, ref, typeOf, typeName } from './db.js';
+import { getDb, nights, fmtDate, money, ref, typeOf, typeName, discountOf } from './db.js';
 import { t, tn, has } from './i18n/index.js';
 
 let pdfMakePromise = null;
@@ -46,7 +46,15 @@ export function receiptData(bookingId) {
         sum: l.price_per_night * n
       };
     });
-  return { booking: b, guest: g, pay, nights: n, lines };
+  return { booking: b, guest: g, pay, nights: n, lines, discount: discountOf(bookingId) };  // discount: week 14
+}
+
+/* week 14: "7+ nights 10 % + promo code STUDENT10 10 %" */
+function discountText(d) {
+  const parts = [];
+  if (d.long_stay_percent) parts.push(t('promo.longStay', { n: 7 }) + ' ' + d.long_stay_percent + '%');
+  if (d.code) parts.push(t('promo.code', { code: d.code }) + ' ' + d.promo_percent + '%');
+  return t('promo.discount') + ': ' + parts.join(' + ');
 }
 
 const C = { ink: '#172033', muted: '#566079', line: '#d3d9e6', accent: '#2438d4', paid: '#17734a', refunded: '#7a5200' };
@@ -149,10 +157,18 @@ function docDefinition(r) {
           {
             width: 'auto',
             table: {
-              body: [[
-                { text: refunded ? t('receipt.totalRefunded') : t('receipt.total'), fontSize: 12, bold: true, margin: [0, 0, 16, 0] },
-                { text: money(pay.amount), fontSize: 12, bold: true, alignment: 'right' }
-              ]]
+              body: [
+                ...(r.discount ? [
+                  [{ text: t('promo.before'), color: C.muted, margin: [0, 0, 16, 0] },
+                    { text: money(r.discount.list_total), alignment: 'right', color: C.muted }],
+                  [{ text: discountText(r.discount), color: C.paid, margin: [0, 0, 16, 4] },
+                    { text: '−' + money(r.discount.discount_amount), alignment: 'right', color: C.paid, bold: true }]
+                ] : []),
+                [
+                  { text: refunded ? t('receipt.totalRefunded') : t('receipt.total'), fontSize: 12, bold: true, margin: [0, 0, 16, 0] },
+                  { text: money(pay.amount), fontSize: 12, bold: true, alignment: 'right' }
+                ]
+              ]
             },
             layout: 'noBorders'
           }

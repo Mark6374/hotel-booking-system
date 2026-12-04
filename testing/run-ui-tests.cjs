@@ -1,5 +1,5 @@
 // =====================================================================
-//  HOTEL BOOKING SYSTEM  -  AUTOMATED WEBSITE TESTS (UI-01 ... UI-26)
+//  HOTEL BOOKING SYSTEM  -  AUTOMATED WEBSITE TESTS (UI-01 ... UI-48)
 //  Version 2: React site + Django API + MySQL, with accounts and roles
 //
 //  Tester : 24B032036
@@ -622,6 +622,107 @@ TESTS.push(
     await page.screenshot({ path: path.join(SHOTS, 'UI-42.png') }); t.shotTaken = true;
     return { actual: text ? text.slice(0, 140) + '…' : 'no notice',
       pass: text.includes('5 wrong passwords') && text.includes('locked for 15 minutes') };
+  }],
+);
+
+// ---------- week 14: promo codes and discounts (UI-43 ... UI-48) ----------
+// Standard room = $60 a night. Default search = 3 nights = $180.
+// 7+ nights: 10 % off without a code. STUDENT10 = 10 %, AUTUMN25 has expired (db/16).
+
+async function applyCode(page, code) {
+  await page.fill('#promo', code);
+  await page.locator('.promo-box').getByRole('button', { name: /Apply|Применить|Қолдану/ }).click();
+  await page.waitForFunction(() => document.querySelector('#promo-applied') || document.querySelector('#err-promo')?.textContent);
+  return clean(await page.textContent('.promo-box'));
+}
+const total = async (page) => clean(await page.textContent('.summary .sum-total'));
+const discountBox = async (page) => clean(await page.locator('#sum-discount').textContent({ timeout: 3000 }).catch(() => ''));
+
+// PDF receipt of a booking as plain text (pdftotext from poppler-utils)
+async function receiptText(page, cardOrPage) {
+  const [dl] = await Promise.all([page.waitForEvent('download'), cardOrPage.getByRole('button', { name: /Download receipt/ }).click()]);
+  const file = path.join(require('os').tmpdir(), 'receipt-' + Date.now() + '.pdf');
+  await dl.saveAs(file);
+  return clean(require('child_process').execFileSync('pdftotext', ['-layout', file, '-']).toString());
+}
+
+TESTS.push(
+  ['UI-43', '7+ nights: 10 % off without a code', 'amina', async (page, t) => {
+    const ci = plusDays(todayISO(), 30);
+    await toCheckout(page, [ci, plusDays(ci, 7)]);
+    const box = await discountBox(page); const sum = await total(page);
+    await t.shot();
+    return { actual: `"${box}" → total ${sum}`, pass: box.includes('$420') && box.includes('Stay of 7+ nights') && box.includes('−$42') && sum === '$378' };
+  }],
+
+  ['UI-44', 'Promo code STUDENT10 lowers the price', 'amina', async (page, t) => {
+    await toCheckout(page);
+    const before = await total(page);
+    const box = await applyCode(page, 'student10');
+    const after = await total(page);
+    await t.shot();
+    return { actual: `before ${before} | "${box}" | after ${after}`, pass: before === '$180' && box.includes('STUDENT10 · −10%') && after === '$162' };
+  }],
+
+  ['UI-45', 'Wrong and expired codes show the reason, price stays', 'amina', async (page, t) => {
+    await toCheckout(page);
+    const wrong = clean(await (await applyCode(page, 'FREE100'), page.textContent('#err-promo')));
+    const old = clean(await (await applyCode(page, 'AUTUMN25'), page.textContent('#err-promo')));
+    const sum = await total(page);
+    await t.shot();
+    return { actual: `FREE100: "${wrong}" | AUTUMN25: "${old}" | total ${sum}`,
+      pass: wrong === 'Promo code not found.' && old === 'This promo code has expired.' && sum === '$180' };
+  }],
+
+  ['UI-46', 'Pay with a code: confirmation, my bookings, PDF receipt', 'amina', async (page, t) => {
+    await toCheckout(page);
+    await applyCode(page, 'STUDENT10');
+    await pay(page, '4242 4242 4242 4242');
+    const card = clean(await page.textContent('.confirm-card'));
+    await t.shot();
+    const pdf = await receiptText(page, page.locator('.actions'));
+    await go(page, 'account');
+    const mine = clean(await page.locator('.booking-card', { hasText: 'HB-0006' }).textContent());
+    return { actual: `confirm: ${card.match(/Total paid.{0,60}/)?.[0]} | account: ${mine.match(/Total.{0,40}/)?.[0]} | PDF: ${pdf.match(/Price without discount.{0,140}/)?.[0]}`,
+      pass: card.includes('$162') && card.includes('Discount −$18 · STUDENT10') && card.includes('Apply the discount')
+        && mine.includes('$162') && /Price without discount\s+\$180/.test(pdf) && /STUDENT10 10%\s+−\$18/.test(pdf) && /Total paid\s+\$162/.test(pdf) };
+  }],
+
+  ['UI-47', 'Promo code in Russian', 'amina', async (page, t) => {
+    await toCheckout(page);
+    await page.locator('.lang-switch button[lang=ru]').click();
+    const wrong = clean(await (await applyCode(page, 'FREE100'), page.textContent('#err-promo')));
+    const box = await applyCode(page, 'STUDENT10');
+    const disc = await discountBox(page);
+    await t.shot();
+    await page.evaluate(() => localStorage.setItem('juniper-court-lang', 'en'));
+    return { actual: `"${wrong}" | "${disc}"`,
+      pass: wrong === 'Промокод не найден.' && box.includes('Убрать') && disc.includes('Цена без скидки') && disc.includes('Промокод STUDENT10') };
+  }],
+
+  ['UI-48', 'Admin creates a code, a guest uses it, then it is used up', 'admin', async (page, t) => {
+    const code = 'UI' + String(Date.now()).slice(-6);
+    await go(page, 'admin');
+    await page.click('.admin-side >> text=Promo codes');
+    await page.fill('#pc-code', code);
+    await page.fill('#pc-percent', '15');
+    await page.fill('#pc-max', '1');
+    await page.getByRole('button', { name: 'Create code' }).click();
+    const made = await toastText(page, /created/);
+    const amina = await t.as('amina');
+    await toCheckout(amina);
+    const box = await applyCode(amina, code.toLowerCase());
+    await pay(amina, '4242 4242 4242 4242');
+    const paid = clean(await amina.textContent('.confirm-card'));
+    const daniel = await t.as('daniel');
+    await toCheckout(daniel, [plusDays(todayISO(), 40), plusDays(todayISO(), 43)]);
+    const danielErr = clean(await (await applyCode(daniel, code), daniel.textContent('#err-promo')));
+    await go(page, 'admin');
+    await page.click('.admin-side >> text=Promo codes');
+    const row = clean(await page.locator('table tbody tr', { hasText: code }).textContent());
+    await t.shot();
+    return { actual: `${made} | guest: ${box.slice(0, 30)}, paid ${paid.match(/\$\d+/)?.[0]} | Daniel: "${danielErr}" | admin row: ${row}`,
+      pass: made.includes(code) && box.includes('−15%') && paid.includes('$153') && danielErr === 'This promo code has been used up.' && row.includes('1 / 1') && row.includes('Used up') };
   }],
 );
 

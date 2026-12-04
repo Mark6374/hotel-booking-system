@@ -91,6 +91,7 @@ function Bookings({ me, onGo }) {
           <span>{t('sum.nights')} <strong>{d.n}</strong></span>
           <span>{t('bk.rooms')} <strong>{d.rooms.join(', ')}</strong></span>
           <span>{t('sum.total')} <strong>{money(d.total)}</strong></span>
+          {d.discount && <span className="discount-note">{t('promo.saved')} <strong>−{money(d.discount.discount_amount)}</strong>{d.discount.code ? ' · ' + d.discount.code : ''}</span>}
           <span>{t('bk.payment')} {d.pay ? <StatusBadge status={d.pay.payment_status} /> : <strong>{t('bk.none')}</strong>}</span>
         </div>
         {(canCancel || d.pay) && (

@@ -88,3 +88,19 @@ Profile photos and chat: see `PHOTOS_AND_CHAT_API.md`. Room reviews: see `REVIEW
 | admin: `PATCH /api/admin/accounts/<id>/` `{"unlock": true}` | lock removed; `GET /api/admin/accounts/` shows `locked_minutes` |
 
 This is separate from the Django admin site (`/admin/`), which has its own lock (`admin_site.py`).
+
+## Promo codes and discounts (week 14)
+
+Tables: `db/16_promo_codes.sql` (`promo_code`, `booking_discount`). Code: `booking/promo.py`. Tests: `booking/test_promo.py`.
+
+Rules: 7+ nights = 10 % off without a code; a promo code adds its percent; together at most 50 %.
+A code can have an end date, a limit of uses, and can be switched off. One guest uses a code once;
+a cancelled booking gives the use back. The price is always counted on the server.
+
+| Method | URL | Who | Body / answer |
+|---|---|---|---|
+| POST | `/api/promo/check/` | logged in | `{"code": "student10"}` → `{"code": "STUDENT10", "percent": 10}` or 400 with the reason. 10 checks a minute. |
+| POST | `/api/bookings/create/` | logged in | new optional field `promo_code`; the answer has `discount` (or `null`) |
+| GET | `/api/booking-discounts/` | logged in | discounts of the bookings the viewer may see |
+| GET / POST | `/api/admin/promo-codes/` | admin | list with `uses`; create `{code, percent, valid_until?, max_uses?}` |
+| PATCH | `/api/admin/promo-codes/<id>/` | admin | `{"is_active": false}` |
