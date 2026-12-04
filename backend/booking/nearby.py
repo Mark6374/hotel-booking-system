@@ -7,7 +7,7 @@ Staff edit the list in the Django admin -> "Nearby places".  Table: db/15_nearby
 import json
 from pathlib import Path
 
-from django.db import models
+from django.db import models, transaction
 
 CATEGORIES = (
     ('cafe', 'Cafe / coffee'),
@@ -21,6 +21,13 @@ CATEGORIES = (
     ('other', 'Other'),
 )
 CATEGORY_IDS = tuple(c for c, _ in CATEGORIES)
+
+ASSISTANT_MAX_PLACES = 40
+ASSISTANT_FIELDS = ('name', 'category', 'description', 'address', 'walk_minutes', 'distance_m')
+NO_PLACES_NOTE = (
+    'The hotel has not listed any places of this kind. Say you do not know and suggest '
+    'asking the front desk. Do not name any place yourself.'
+)
 
 
 class NearbyPlace(models.Model):
@@ -51,14 +58,11 @@ def places_for_assistant(category=None):
     qs = NearbyPlace.objects.filter(is_active=True)
     if category in CATEGORY_IDS:
         qs = qs.filter(category=category)
-    places = [{
-        'name': p.name, 'category': p.category, 'description': p.description, 'address': p.address,
-        'walk_minutes': p.walk_minutes, 'distance_m': p.distance_m,
-    } for p in qs[:40]]
+    # values() reads only the needed columns and returns plain dicts (no model instances).
+    places = list(qs.values(*ASSISTANT_FIELDS)[:ASSISTANT_MAX_PLACES])
     out = {'places': places, 'categories': list(CATEGORY_IDS)}
     if not places:
-        out['note'] = ('The hotel has not listed any places of this kind. Say you do not know and suggest '
-                       'asking the front desk. Do not name any place yourself.')
+        out['note'] = NO_PLACES_NOTE
     return out
 
 
@@ -71,23 +75,33 @@ FIELDS = ('name', 'category', 'description', 'address', 'walk_minutes', 'distanc
 
 
 def export_places(path=PLACES_FILE):
-    rows = [{f: getattr(p, f) for f in FIELDS} for p in NearbyPlace.objects.order_by('category', 'sort_order', 'name')]
+    """Writes all places to a JSON file. Returns the number of places written."""
+    rows = list(NearbyPlace.objects.order_by('category', 'sort_order', 'name').values(*FIELDS))
     Path(path).write_text(json.dumps(rows, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return len(rows)
 
 
 def load_places(path=PLACES_FILE, replace=False):
     """Adds the places of the file. A place with the same name is updated, not added twice.
-    replace=True first deletes the places that are not in the file. Returns (added, updated, deleted)."""
+    replace=True first deletes the places that are not in the file. Returns (added, updated, deleted).
+
+    Everything runs in one transaction: if any row is invalid, nothing is changed."""
     rows = json.loads(Path(path).read_text(encoding='utf-8'))
-    added = updated = deleted = 0
+
+    # Check every row first, so a bad row fails before anything is written.
     for row in rows:
-        data = {f: row[f] for f in FIELDS if f in row}
-        if data.get('category') not in CATEGORY_IDS:
-            raise ValueError('Unknown category %r for %r' % (data.get('category'), data.get('name')))
-        _, created = NearbyPlace.objects.update_or_create(name=data.pop('name'), defaults=data)
-        added += created
-        updated += not created
-    if replace:
-        deleted = NearbyPlace.objects.exclude(name__in=[r['name'] for r in rows]).delete()[0]
+        if row.get('category') not in CATEGORY_IDS:
+            raise ValueError('Unknown category %r for %r' % (row.get('category'), row.get('name')))
+
+    added = updated = deleted = 0
+    with transaction.atomic():
+        for row in rows:
+            data = {f: row[f] for f in FIELDS if f in row}
+            _, created = NearbyPlace.objects.update_or_create(name=data.pop('name'), defaults=data)
+            if created:
+                added += 1
+            else:
+                updated += 1
+        if replace:
+            deleted = NearbyPlace.objects.exclude(name__in=[r['name'] for r in rows]).delete()[0]
     return added, updated, deleted
