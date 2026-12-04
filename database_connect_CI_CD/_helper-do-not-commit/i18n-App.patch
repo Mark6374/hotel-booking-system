@@ -1,0 +1,111 @@
+--- a/src/App.jsx	2026-12-04 08:15:31.743116202 +0000
++++ b/src/App.jsx	2026-12-04 08:15:31.752419058 +0000
+@@ -20,6 +20,8 @@
+ import Forbidden from './components/Forbidden.jsx';
+ import RoomDetailsModal from './components/RoomDetailsModal.jsx';
+ import Toaster from './components/Toaster.jsx';
++import LanguageSwitcher from './components/LanguageSwitcher.jsx';
++import { useLang } from './hooks/useLang.js';
+ 
+ const VIEWS = ['home', 'book', 'checkout', 'confirm', 'about', 'login', 'register', 'forgot', 'reset', 'account', 'staff', 'admin'];
+ 
+@@ -50,6 +52,7 @@
+ export default function App() {
+   const data = useDb(); // re-render on any booking-data change
+   const { me, ready } = useAuth();
++  const { t } = useLang(); // re-render when the language changes
+   const dd = defaultDates();
+ 
+   const [view, setView] = useState(readHash);
+@@ -131,15 +134,15 @@
+   function renderView() {
+     const h = mainH1;
+     if (checking || (!data.loaded && !data.error)) {
+-      return <div className="gate"><h1 tabIndex={-1} ref={h}>Loading…</h1></div>;
++      return <div className="gate"><h1 tabIndex={-1} ref={h}>{t('state.loading')}</h1></div>;
+     }
+     if (!data.loaded) {
+       return (
+         <div className="gate">
+-          <h1 tabIndex={-1} ref={h}>The hotel server is not responding</h1>
++          <h1 tabIndex={-1} ref={h}>{t('state.serverDown')}</h1>
+           <p className="lead">{data.error}</p>
+           <p className="muted">Start it with <code>cd backend && python3 manage.py runserver</code>, then try again.</p>
+-          <div className="actions"><button type="button" className="btn btn-primary" onClick={() => reloadDb()}>Try again</button></div>
++          <div className="actions"><button type="button" className="btn btn-primary" onClick={() => reloadDb()}>{t('state.tryAgain')}</button></div>
+         </div>
+       );
+     }
+@@ -223,25 +226,26 @@
+           </a>
+ 
+           <button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-controls="main-nav" onClick={() => setMenuOpen(!menuOpen)}>
+-            Menu
++            {t('nav.menu')}
+           </button>
+ 
+           <nav id="main-nav" aria-label="Main" className={menuOpen ? 'open' : ''}>
+             <div className="nav-group">
+-              {navBtn('home', 'Home')}
+-              {navBtn('book', 'Book a room')}
+-              {navBtn('about', 'About')}
+-              {me && navBtn('account', 'My account')}
+-              {isStaff && navBtn('staff', 'Front desk')}
+-              {isAdmin && navBtn('admin', 'Admin')}
++              {navBtn('home', t('nav.home'))}
++              {navBtn('book', t('nav.book'))}
++              {navBtn('about', t('nav.about'))}
++              {me && navBtn('account', t('nav.account'))}
++              {isStaff && navBtn('staff', t('nav.desk'))}
++              {isAdmin && navBtn('admin', t('nav.admin'))}
+             </div>
+ 
+             <div className="nav-group nav-user">
++              <LanguageSwitcher />
+               <button type="button" className="theme-btn" onClick={toggleTheme}
+-                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+-                title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
++                aria-label={theme === 'dark' ? t('theme.toLight') : t('theme.toDark')}
++                title={theme === 'dark' ? t('theme.toLight') : t('theme.toDark')}>
+                 <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
+-                <span className="theme-btn-text" aria-hidden="true">{theme === 'dark' ? 'Light' : 'Dark'}</span>
++                <span className="theme-btn-text" aria-hidden="true">{theme === 'dark' ? t('theme.light') : t('theme.dark')}</span>
+               </button>
+               {me ? (
+                 <>
+@@ -252,12 +256,12 @@
+                       <small>{ROLE_LABEL[me.role]}</small>
+                     </span>
+                   </span>
+-                  <button type="button" className="btn btn-sm btn-ghost" onClick={doLogout}>Log out</button>
++                  <button type="button" className="btn btn-sm btn-ghost" onClick={doLogout}>{t('nav.logout')}</button>
+                 </>
+               ) : (
+                 <>
+-                  {navBtn('login', 'Log in')}
+-                  <button type="button" className="btn btn-sm btn-primary" onClick={() => go('register')}>Sign up</button>
++                  {navBtn('login', t('nav.login'))}
++                  <button type="button" className="btn btn-sm btn-primary" onClick={() => go('register')}>{t('nav.signup')}</button>
+                 </>
+               )}
+             </div>
+@@ -266,7 +270,7 @@
+       </header>
+ 
+       {data.loaded && data.error && (
+-        <p className="net-banner" role="alert">Lost connection to the server: {data.error} <button type="button" className="link-btn" onClick={() => reloadDb()}>Retry</button></p>
++        <p className="net-banner" role="alert">{t('state.lostConnection')} {data.error} <button type="button" className="link-btn" onClick={() => reloadDb()}>{t('state.retry')}</button></p>
+       )}
+ 
+       <main id="main" className={view === 'home' && !needsLogin ? 'main-home' : ''}>
+@@ -274,8 +278,8 @@
+       </main>
+ 
+       <footer className="site-footer">
+-        <p>Juniper Court Hotel · 14 Juniper Court, Almaty</p>
+-        <p>Prototype for the Task 9 database design. Data comes from the Django + MySQL backend.</p>
++        <p>{t('footer.address')}</p>
++        <p>{t('footer.note')}</p>
+       </footer>
+ 
+       {detailsType != null && (
