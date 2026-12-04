@@ -1,7 +1,8 @@
-Django>=6.0,<7.0
+Django>=6.0,<6.1           # 6.1 needs MySQL 8.4+; 6.0 works with MySQL 8.0 and 8.4
 djangorestframework>=3.17,<4.0
 django-cors-headers>=4.9,<5.0
 PyMySQL>=1.1,<2.0
+cryptography>=42           # PyMySQL needs it to log in to MySQL 8 with a password (caching_sha2_password)
 python-dotenv>=1.0,<2.0
 whitenoise>=6.7,<7.0
 Pillow>=10.0                  # profile photos: checks and re-encodes every upload

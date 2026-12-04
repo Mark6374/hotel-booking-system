@@ -43,7 +43,7 @@ docker compose up --build         # http://localhost:5173 , Django admin: http:/
 
 The first start creates the MySQL database, runs the migrations and loads the demo data. `docker compose down -v` deletes the data.
 
-**Without Docker.** Requirements: Node.js 18+, Python 3.12+, MySQL 8.0.16+.
+**Without Docker.** Requirements: Node.js 18+, Python 3.12+, MySQL 8.0.16+ (8.4 recommended).
 
 ```bash
 # Fastest way: database + demo data in one command (see seed/README.md)
