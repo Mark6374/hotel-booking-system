@@ -34,7 +34,16 @@ React 18 + Vite (frontend) · Django 6 + Django REST framework (backend) · MySQ
 
 ## How to run
 
-Requirements: Node.js 18+, Python 3.12+, MySQL 8.0.16+.
+**With Docker (one command, nothing else to install):**
+
+```bash
+cp .env.example .env              # put any password in DB_PASSWORD
+docker compose up --build         # http://localhost:5173 , Django admin: http://localhost:5173/admin/
+```
+
+The first start creates the MySQL database, runs the migrations and loads the demo data. `docker compose down -v` deletes the data.
+
+**Without Docker.** Requirements: Node.js 18+, Python 3.12+, MySQL 8.0.16+.
 
 ```bash
 # Fastest way: database + demo data in one command (see seed/README.md)
@@ -43,7 +52,7 @@ bash seed/load_demo_data.sh       # then start the backend (step 2, last line) a
 
 # 1. Database
 mysql -u root -p < backend/db/02_normalized_schema.sql      # creates hotel_booking
-for f in backend/db/0[4-9]_*.sql backend/db/1[0-6]_*.sql; do mysql -u root -p hotel_booking < "$f"; done
+for f in backend/db/0[4-9]_*.sql backend/db/1[0-9]_*.sql; do mysql -u root -p hotel_booking < "$f"; done
 
 # 2. Backend  (http://127.0.0.1:8000)
 cd backend
@@ -61,7 +70,17 @@ npm run dev                       # Vite forwards /api and /ws to the backend
 
 Demo accounts are created by the seed commands; their logins are listed in [seed/README.md](seed/README.md), [backend/AUTH.md](backend/AUTH.md) and [backend/FRONTEND_API.md](backend/FRONTEND_API.md). They are demo-only passwords for local data.
 
-Tests: `cd backend && USE_SQLITE=1 DB_NAME=x DB_USER=x DB_HOST=x DB_PORT=1 python manage.py test booking`
+Django admin uses its own users: `cd backend && python manage.py createsuperuser` (in Docker: `docker compose exec backend python manage.py createsuperuser`).
+
+**Tests**
+
+| What | Command |
+|---|---|
+| Backend (no MySQL needed) | `cd backend && USE_SQLITE=1 DB_NAME=x DB_USER=x DB_HOST=x DB_PORT=1 python manage.py test booking` |
+| Database connection and tables | `cd backend && python manage.py check_db` |
+| Website (UI) | `npm install --no-save playwright` → `npx playwright install chromium` → `node testing/run-ui-tests.cjs` (backend and website running) |
+| Load test (50–60 users per minute) | `python testing/load-test/load_test.py --base-url http://localhost:5173` |
+| CI | every push to `main` runs the backend tests, the MySQL schema, the frontend build and the Docker start ([.github/workflows/ci.yml](.github/workflows/ci.yml)) |
 
 ## Demo components
 
@@ -81,6 +100,8 @@ Tests: `cd backend && USE_SQLITE=1 DB_NAME=x DB_USER=x DB_HOST=x DB_PORT=1 pytho
 | `seed/` | one-command demo data: `load_demo_data.sh` and the list of demo logins |
 | `backend/booking/management/commands/` | seed commands (`seed_demo`, `seed_roles`, `load_nearby_places`) |
 | `docs/` | aim and objectives, competitors and SWOT, use-case and ER diagrams, business analysis pack, Customer Development survey |
-| `testing/` | test cases, test reports, UI tests |
-| `backend/.env.example` | settings template (copy to `backend/.env`, never commit `.env`) |
+| `testing/` | test cases, test reports, UI tests, load test (`testing/load-test/`) |
+| `docker/`, `docker-compose.yml` | Docker images, nginx, MySQL start script |
+| `.github/workflows/ci.yml` | CI: tests, database, build and Docker on every push |
+| `.env.example`, `backend/.env.example` | settings templates for Docker and for the local backend (copy to `.env`, never commit `.env`) |
 | `AI_USAGE.md` | how we used AI tools |

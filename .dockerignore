@@ -1,0 +1,16 @@
+# Keep the Docker build context small and free of local secrets
+.git
+node_modules
+dist
+**/__pycache__
+.venv
+.env
+backend/.env
+backend/media
+backend/staticfiles
+testing/screenshots
+testing/evidence
+*.docx
+*.xlsx
+*.pdf
+*.zip

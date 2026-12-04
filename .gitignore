@@ -6,7 +6,8 @@ dist
 __pycache__/
 *.pyc
 
-# Local secrets (copy backend/.env.example to backend/.env)
+# Local secrets (copy .env.example to .env and backend/.env.example to backend/.env)
+.env
 backend/.env
 
 # Claude Code local files
@@ -18,3 +19,7 @@ backend/media/
 
 # Python virtual environment
 .venv/
+
+# collectstatic output and load-test results
+backend/staticfiles/
+testing/load-test/results-*.md
