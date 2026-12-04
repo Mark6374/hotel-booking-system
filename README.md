@@ -13,7 +13,7 @@
 |---|---|---|
 | 24B031748 | [Mark6374](https://github.com/Mark6374) | Frontend (React): all pages, roles (guest / staff / admin), login, themes, notifications, reviews and moderation, support chat on the site, staff statistics, PDF receipts; connected the site to the Django API |
 | 24B032103 | [wwsqpor](https://github.com/wwsqpor) | Backend: data normalization, registration and authorization, room comments, technical support chat, password reset logic |
-| 23B070994 | [m-adiletkyzy](https://github.com/m-adiletkyzy) | Analysis and GitHub: user interviews, user flow diagram, price calendar, AI assistant in the support chat (voice input, nearby places, answer rating and statistics), review photos, favourite rooms |
+| 23B070994 | [m-adiletkyzy](https://github.com/m-adiletkyzy) | IT project manager, system and business analyst, AI-assisted development: Customer Development survey (25 answers), user flow, requirements and business analysis pack, project documents in `docs/`, price calendar; AI assistant in the support chat (PR #1) with voice input, nearby places, answer rating and admin statistics; review photos and favourite rooms (PR #2–#4); `seed/` script |
 | 24B032036 | — | Testing and use cases: backend and frontend test reports, limited login attempts, failed-login notice |
 | 24B032040 | — | Frontend–backend connection and security, password reset, hotel map, Docker file |
 | 24B032041 | — | Database connection (SQL), load test (50–60 users per minute), languages, CI/CD |
@@ -37,6 +37,10 @@ React 18 + Vite (frontend) · Django 6 + Django REST framework (backend) · MySQ
 Requirements: Node.js 18+, Python 3.12+, MySQL 8.0.16+.
 
 ```bash
+# Fastest way: database + demo data in one command (see seed/README.md)
+cp backend/.env.example backend/.env && pip install -r backend/requirements.txt
+bash seed/load_demo_data.sh       # then start the backend (step 2, last line) and the frontend (step 3)
+
 # 1. Database
 mysql -u root -p < backend/db/02_normalized_schema.sql      # creates hotel_booking
 for f in backend/db/0[4-9]_*.sql backend/db/1[0-5]_*.sql; do mysql -u root -p hotel_booking < "$f"; done
@@ -55,7 +59,7 @@ npm install
 npm run dev                       # Vite forwards /api and /ws to the backend
 ```
 
-Demo accounts are created by the seed commands; their logins are listed in [backend/AUTH.md](backend/AUTH.md) and [backend/FRONTEND_API.md](backend/FRONTEND_API.md). They are demo-only passwords for local data.
+Demo accounts are created by the seed commands; their logins are listed in [seed/README.md](seed/README.md), [backend/AUTH.md](backend/AUTH.md) and [backend/FRONTEND_API.md](backend/FRONTEND_API.md). They are demo-only passwords for local data.
 
 Tests: `cd backend && USE_SQLITE=1 DB_NAME=x DB_USER=x DB_HOST=x DB_PORT=1 python manage.py test booking`
 
@@ -74,8 +78,9 @@ Tests: `cd backend && USE_SQLITE=1 DB_NAME=x DB_USER=x DB_HOST=x DB_PORT=1 pytho
 |---|---|
 | `src/` | React frontend |
 | `backend/` | Django API, SQL scripts (`backend/db/`), API docs (`*.md`) |
-| `backend/booking/management/commands/` | seed data (`seed_demo`, `seed_roles`) |
-| `docs/` | aim and objectives, competitors and SWOT, use-case and ER diagrams |
+| `seed/` | one-command demo data: `load_demo_data.sh` and the list of demo logins |
+| `backend/booking/management/commands/` | seed commands (`seed_demo`, `seed_roles`, `load_nearby_places`) |
+| `docs/` | aim and objectives, competitors and SWOT, use-case and ER diagrams, business analysis pack, Customer Development survey |
 | `testing/` | test cases, test reports, UI tests |
 | `backend/.env.example` | settings template (copy to `backend/.env`, never commit `.env`) |
 | `AI_USAGE.md` | how we used AI tools |
