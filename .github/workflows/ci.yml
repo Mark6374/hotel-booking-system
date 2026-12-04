@@ -61,7 +61,9 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r backend/requirements.txt
       - name: Schema, rules and demo data
-        run: bash seed/load_demo_data.sh
+        # on failure the MySQL / Django error is also shown as an annotation on the run page
+        run: |
+          bash seed/load_demo_data.sh 2> errors.txt || { cat errors.txt; echo "::error title=seed/load_demo_data.sh::$(tail -c 900 errors.txt | tr '\n' ' ')"; exit 1; }
       - name: Database connection and tables
         working-directory: backend
         run: python manage.py check_db

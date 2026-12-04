@@ -16,7 +16,7 @@ echo "1/3 Database tables, triggers and rules (backend/db/02, then 04, 05, ...)"
 "${MYSQL[@]}" < backend/db/02_normalized_schema.sql
 for f in backend/db/[0-9][0-9]_*.sql; do
   case "$(basename "$f")" in 01_*|02_*|03_*) continue ;; esac   # 01/03 are only for the old unnormalized database
-  "${MYSQL[@]}" hotel_booking < "$f" > /dev/null
+  "${MYSQL[@]}" hotel_booking < "$f" > /dev/null || { echo "Stopped: $f failed" >&2; exit 1; }
 done
 
 echo "2/3 Django tables and admin groups"
