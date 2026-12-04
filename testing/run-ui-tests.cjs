@@ -76,7 +76,7 @@ async function resetDemo() {
 // ---------- browser helpers ----------
 
 async function openAs(browser, who) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });   // the tests read English texts
   if (who) {
     const t = await tokenOf(who);
     await context.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} }, [TOKEN_KEY, t]);
@@ -161,7 +161,12 @@ async function register(page, f) {
   await page.fill('#reg-password', f.password);
   await page.fill('#reg-password2', f.password);
   await page.check('#reg-terms');
+  // wait for the server's answer, not a fixed time (password hashing can take ~0.5 s);
+  // if the form refuses the data itself, no request is sent
+  const sent = page.waitForRequest(r => r.url().includes('/api/auth/register/'), { timeout: 1500 }).catch(() => null);
   await page.locator('form').getByRole('button', { name: /create|sign up/i }).click();
+  const req = await sent;
+  if (req) await req.response().catch(() => null);
   await page.waitForTimeout(800);
 }
 // a new e-mail every run: "reset demo data" keeps accounts registered on the site
