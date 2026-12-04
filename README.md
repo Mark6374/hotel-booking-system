@@ -15,7 +15,7 @@
 | 24B032103 | [wwsqpor](https://github.com/wwsqpor) | Backend: data normalization, registration and authorization, room comments, technical support chat, password reset logic |
 | 23B070994 | [m-adiletkyzy](https://github.com/m-adiletkyzy) | IT project manager, system and business analyst, AI-assisted development: Customer Development survey (25 answers), user flow, requirements and business analysis pack, project documents in `docs/`, price calendar; AI assistant in the support chat (PR #1) with voice input, nearby places, answer rating and admin statistics; review photos and favourite rooms (PR #2–#4); `seed/` script |
 | 24B032036 | — | Testing and use cases: backend and frontend test reports, limited login attempts, failed-login notice |
-| 24B032040 | — | Frontend–backend connection and security, password reset, hotel map, Docker file |
+| 24B032040 | [Khydyr](https://github.com/Kydyr-pp2)| Frontend–backend connection and security, password reset, hotel map, Docker file |
 | 24B032041 | [ilyas](https://github.com/iliyastabyngalyyev)| Database connection (SQL), load test (50–60 users per minute), languages, CI/CD |
 
 ## What the system does
