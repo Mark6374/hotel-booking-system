@@ -45,7 +45,7 @@ function readToken() {
 
 function defaultDates() {
   const today = todayISO();
-  const ci = today < '2026-12-10' ? '2026-12-10' : addDays(today, 7);
+  const ci = addDays(today, 6);   // the nights the demo bookings (seed_demo) hold, so the search shows a busy hotel
   return { ci, co: addDays(ci, 3) };
 }
 

@@ -165,7 +165,7 @@ SELECT 'DB-08', 'Standard price stored once, used by 3 rooms',
 
 -- DB-09  Availability search for 10-13 Dec 2026 (the main user process)
 INSERT INTO test_result
-SELECT 'DB-09', 'Free rooms 10-13 Dec 2026',
+SELECT 'DB-09', 'Free rooms, today+6 .. today+9',
        'Deluxe 0, Standard 2, Suite 1',
        GROUP_CONCAT(CONCAT(type_name, ' ', available_rooms) ORDER BY type_name SEPARATOR ', '),
        IF(GROUP_CONCAT(CONCAT(type_name, ' ', available_rooms) ORDER BY type_name SEPARATOR ', ')
@@ -181,8 +181,8 @@ FROM (
                  FROM   booking_room br
                  JOIN   booking b ON b.booking_id = br.booking_id
                  WHERE  b.status IN ('Confirmed', 'CheckedIn')
-                   AND  b.check_in  < '2026-12-13'
-                   AND  b.check_out > '2026-12-10')
+                   AND  b.check_in  < CURDATE() + INTERVAL 9 DAY   -- the default search: today + 6 .. today + 9
+                   AND  b.check_out > CURDATE() + INTERVAL 6 DAY)
     GROUP BY rt.room_type_id, rt.type_name
 ) a;
 

@@ -171,6 +171,12 @@ async function staffRow(page, ref) {
   return page.locator('table tbody tr', { hasText: ref });
 }
 
+// The default search is today + 6 .. today + 9 (src/App.jsx), the nights the demo bookings hold.
+function isoDaysFromToday(n) {
+  const d = new Date(); d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
 // ---------- the 26 test cases ----------
 // fn(page, t) returns { actual, pass }. t.shot() saves the screenshot now,
 // t.as(who) opens a second browser (who = null for a visitor without login).
@@ -181,7 +187,7 @@ const TESTS = [
     await go(page, 'book');
     const v = [await page.inputValue('#ci'), await page.inputValue('#co'), await page.inputValue('#guests')];
     return { actual: `check-in ${v[0]}, check-out ${v[1]}, guests ${v[2]}`,
-      pass: v[0] === '2026-12-10' && v[1] === '2026-12-13' && v[2] === '2' };
+      pass: v[0] === isoDaysFromToday(6) && v[1] === isoDaysFromToday(9) && v[2] === '2' };
   }],
 
   ['UI-02', 'Free rooms are counted correctly', null, async (page) => {
@@ -729,7 +735,8 @@ TESTS.push(
 // ---------- runner ----------
 
 (async () => {
-  const browser = await chromium.launch();
+  // PW_CHANNEL=chrome uses the Chrome already installed instead of Playwright's own Chromium
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
   const results = [];
   // ONLY=UI-27,UI-29 node testing/run-ui-tests.cjs  -> run only these tests
   const only = (process.env.ONLY || '').split(',').filter(Boolean);

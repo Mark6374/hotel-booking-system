@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 from django.core.management.base import BaseCommand
 from django.db import connection
 
@@ -28,12 +30,14 @@ ROOMS = [
     {'room_id': 6, 'room_number': '301', 'floor': 3, 'status': 'Available', 'room_type_id': 3},
 ]
 
+# Dates are days from today (worked out when the command runs), so the demo never goes out of date:
+# booking_date / payment_date = (days, 'HH:MM'), check_in / check_out = days. Booking 3 is a finished stay.
 BOOKINGS = [
-    {'booking_id': 1, 'guest_id': 1, 'booking_date': '2026-10-02 09:15', 'check_in': '2026-12-09', 'check_out': '2026-12-12', 'status': 'Confirmed'},
-    {'booking_id': 2, 'guest_id': 2, 'booking_date': '2026-10-05 14:40', 'check_in': '2026-12-11', 'check_out': '2026-12-14', 'status': 'Confirmed'},
-    {'booking_id': 3, 'guest_id': 1, 'booking_date': '2026-09-10 11:05', 'check_in': '2026-12-01', 'check_out': '2026-12-05', 'status': 'Completed'},
-    {'booking_id': 4, 'guest_id': 3, 'booking_date': '2026-10-07 18:22', 'check_in': '2026-12-10', 'check_out': '2026-12-13', 'status': 'Cancelled'},
-    {'booking_id': 5, 'guest_id': 2, 'booking_date': '2026-10-08 10:00', 'check_in': '2026-12-10', 'check_out': '2026-12-13', 'status': 'Confirmed'},
+    {'booking_id': 1, 'guest_id': 1, 'booking_date': (-20, '09:15'), 'check_in': 5, 'check_out': 8, 'status': 'Confirmed'},
+    {'booking_id': 2, 'guest_id': 2, 'booking_date': (-17, '14:40'), 'check_in': 7, 'check_out': 10, 'status': 'Confirmed'},
+    {'booking_id': 3, 'guest_id': 1, 'booking_date': (-26, '11:05'), 'check_in': -5, 'check_out': -1, 'status': 'Completed'},
+    {'booking_id': 4, 'guest_id': 3, 'booking_date': (-14, '18:22'), 'check_in': 6, 'check_out': 9, 'status': 'Cancelled'},
+    {'booking_id': 5, 'guest_id': 2, 'booking_date': (-12, '10:00'), 'check_in': 6, 'check_out': 9, 'status': 'Confirmed'},
 ]
 
 BOOKING_ROOMS = [
@@ -45,11 +49,11 @@ BOOKING_ROOMS = [
 ]
 
 PAYMENTS = [
-    {'payment_id': 1, 'booking_id': 1, 'amount': 180, 'payment_method': 'Card', 'payment_status': 'Paid', 'payment_date': '2026-10-02 09:16'},
-    {'payment_id': 2, 'booking_id': 2, 'amount': 270, 'payment_method': 'Card', 'payment_status': 'Paid', 'payment_date': '2026-10-05 14:41'},
-    {'payment_id': 3, 'booking_id': 3, 'amount': 240, 'payment_method': 'Cash', 'payment_status': 'Paid', 'payment_date': '2026-09-10 11:06'},
-    {'payment_id': 4, 'booking_id': 4, 'amount': 180, 'payment_method': 'Card', 'payment_status': 'Refunded', 'payment_date': '2026-10-07 18:23'},
-    {'payment_id': 5, 'booking_id': 5, 'amount': 270, 'payment_method': 'Transfer', 'payment_status': 'Paid', 'payment_date': '2026-10-08 10:02'},
+    {'payment_id': 1, 'booking_id': 1, 'amount': 180, 'payment_method': 'Card', 'payment_status': 'Paid', 'payment_date': (-20, '09:16')},
+    {'payment_id': 2, 'booking_id': 2, 'amount': 270, 'payment_method': 'Card', 'payment_status': 'Paid', 'payment_date': (-17, '14:41')},
+    {'payment_id': 3, 'booking_id': 3, 'amount': 240, 'payment_method': 'Cash', 'payment_status': 'Paid', 'payment_date': (-26, '11:06')},
+    {'payment_id': 4, 'booking_id': 4, 'amount': 180, 'payment_method': 'Card', 'payment_status': 'Refunded', 'payment_date': (-14, '18:23')},
+    {'payment_id': 5, 'booking_id': 5, 'amount': 270, 'payment_method': 'Transfer', 'payment_status': 'Paid', 'payment_date': (-12, '10:02')},
 ]
 
 
@@ -93,8 +97,11 @@ class Command(BaseCommand):
             Room(room_id=r['room_id'], room_number=r['room_number'], floor=r['floor'], status=r['status'], room_type_id=r['room_type_id'])
             for r in ROOMS
         ])
+        today = date.today()          # same "today" as the API (USE_TZ is off)
+        day = lambda n: (today + timedelta(days=n)).isoformat()
+        stamp = lambda v: day(v[0]) + ' ' + v[1]
         Booking.objects.bulk_create([
-            Booking(booking_id=b['booking_id'], guest_id=b['guest_id'], booking_date=b['booking_date'], check_in=b['check_in'], check_out=b['check_out'], status=b['status'])
+            Booking(booking_id=b['booking_id'], guest_id=b['guest_id'], booking_date=stamp(b['booking_date']), check_in=day(b['check_in']), check_out=day(b['check_out']), status=b['status'])
             for b in BOOKINGS
         ])
         BookingRoom.objects.bulk_create([
@@ -102,7 +109,7 @@ class Command(BaseCommand):
             for l in BOOKING_ROOMS
         ])
         Payment.objects.bulk_create([
-            Payment(payment_id=p['payment_id'], booking_id=p['booking_id'], amount=p['amount'], payment_method=p['payment_method'], payment_status=p['payment_status'], payment_date=p['payment_date'])
+            Payment(payment_id=p['payment_id'], booking_id=p['booking_id'], amount=p['amount'], payment_method=p['payment_method'], payment_status=p['payment_status'], payment_date=stamp(p['payment_date']))
             for p in PAYMENTS
         ])
 
