@@ -4,7 +4,7 @@
 
 Juniper Court is one hotel's own booking site and front-desk tool: a guest finds a free room, books and pays in one step, and staff run rooms, bookings, payments and reviews in one place, with no platform commission.
 
-**Status: built and merged.** All 11 project objectives are delivered and all 18 functional requirements run on the main branch; 208 backend tests, 42 website tests, 27 database tests and 5 API checks pass.
+**Status: built and merged.** All 11 project objectives are delivered and all 19 functional requirements run on the main branch; 222 backend tests, 48 website tests, 32 database tests and 5 API checks pass.
 
 Contents: [Overview](#overview) · [Delivery status](#delivery-status) · [Stakeholders](#stakeholders) · [User evidence](#user-evidence) · [Requirements](#requirements) · [Priorities](#priorities) · [Process model](#process-model) · [Acceptance criteria](#acceptance-criteria) · [Acceptance tests](#acceptance-tests) · [Decisions log](#decisions-log) · [Risks](#risks-and-risk-decisions)
 
@@ -31,16 +31,16 @@ Every objective from the project brief is delivered and backed by tests or a doc
 
 | # | Objective ([aim-and-objectives.md](aim-and-objectives.md)) | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | Normalized MySQL database with rules that refuse wrong data | Done | backend/db/02, 05; DB-10 … DB-27 |
+| 1 | Normalized MySQL database with rules that refuse wrong data | Done | backend/db/02, 05, 16; DB-10 … DB-32 |
 | 2 | Search free rooms; room details, photos, reviews | Done | FR-01, FR-02; UI-01 … UI-08 |
 | 3 | Booking, rooms and payment in one transaction | Done | FR-03; DB-25 … DB-27; UI-15 … UI-19 |
 | 4 | Each role only its own rights | Done | API-01 … API-03; test_privacy_and_phone |
 | 5 | Staff: check-in/out, rooms in repair, support chat, statistics | Done | FR-07, FR-10, FR-16 |
-| 6 | Admin: accounts, prices, reviews published only after approval | Done | FR-08, FR-17; test_admin, test_reviews |
+| 6 | Admin: accounts, prices, promo codes, reviews published only after approval | Done | FR-08, FR-17, FR-19; test_admin, test_reviews, test_promo |
 | 7 | Account protection: hashing, lock after 5 tries, rate limits, reset by e-mail | Done | NFR-02; UI-27 … UI-42 |
 | 8 | EN, RU, KK; dark theme; mobile layout | Done | NFR-04; i18n check: 0 problems |
 | 9 | PDF receipt after payment | Done | FR-05; checked by hand |
-| 10 | Tests and test reports | Done | 208 backend, 42 website, 27 database and 5 API tests pass; test reports for Weeks 12–13 |
+| 10 | Tests and test reports | Done | 222 backend, 48 website, 32 database and 5 API tests pass; test reports for Weeks 12–14 |
 | 11 | AI assistant 24/7 (text or voice) and what guests ask, for the admin | Done | FR-11 … FR-15; test_assistant, test_new_features |
 
 **Success criteria.** No double booking: met (transaction, triggers, DB-25). Staff see every booking and payment in one place: met.
@@ -49,7 +49,7 @@ Every objective from the project brief is delivered and backed by tests or a doc
 
 | When | What reached the main branch |
 | --- | --- |
-| 4 Dec | Nearby places list kept in git (PR #4); AI assistant section in the Django admin menu (PR #3) |
+| 4 Dec | Promo codes and 10% off from 7 nights with 25 new tests; Docker files and a load test script; one-command demo data in `seed/` (PR #7, #8); nearby places list kept in git (PR #4); AI assistant section in the Django admin menu (PR #3) |
 | 3 Dec | Review photos, favourites, voice input, nearby places, 👍/👎 and AI statistics (PR #2); staff statistics and PDF receipts; password reset fix; README and project documents |
 | 27 Nov | AI assistant in the chat (PR #1); failed-login notice; staff answer the support chat |
 | 26 Nov | English, Russian, Kazakh; support chat, profile photos, review moderation |
@@ -84,7 +84,7 @@ The requirements rest on a Customer Development survey of travellers (Google For
 | User flow for the MVP | 12 Nov 2026 | Four stages: search → room locked in one transaction → payment → after booking | FR-02, FR-03, FR-05 |
 | [Competitor and SWOT analysis](competitors-and-swot.md) | Nov 2026 | Platforms take a commission and keep the guest relationship; template sites cannot show free rooms | Scope, positioning |
 | AI assistant log and 👍/👎 ratings | from 3 Dec 2026 | Live view of what guests ask most (topics, top 10 questions) and which answers fail | FR-14, FR-15 |
-| Test reports (Weeks 12–13) | 13 Nov – Dec 2026 | Role-based testing of access rules, input validation and business rules; every defect found was fixed and retested | NFR-02, NFR-03, FR-08 |
+| Test reports (Weeks 12–14) | 13 Nov – 4 Dec 2026 | Role-based testing of access rules, input validation and business rules; every defect found was fixed and retested | NFR-02, NFR-03, FR-08 |
 
 ### Survey results (n = 25)
 
@@ -110,7 +110,7 @@ Travellers are unhappy with how they book today and want a direct, transparent h
 
 ## Requirements
 
-18 functional and 8 non-functional requirements; all 18 functional requirements are built.
+19 functional and 8 non-functional requirements; all 19 functional requirements are built.
 
 ### Functional requirements
 
@@ -134,6 +134,7 @@ Travellers are unhappy with how they book today and want a direct, transparent h
 | FR-16 | Staff statistics: revenue, average payment, occupancy, bookings by status | Staff | Done |
 | FR-17 | Admin manages accounts and roles, room prices, demo data | Admin | Done |
 | FR-18 | Profile: edit name and phone, profile photo, change password | Guest | Done |
+| FR-19 | Promo codes and discounts: 10% off from 7 nights, a promo code at checkout, never more than 50% in total; admin creates codes with an end date and a use limit and can switch them off | Guest, Admin | Done |
 
 ### Non-functional requirements
 
@@ -158,7 +159,7 @@ The booking core is Must; everything that helps guests decide or helps staff wor
 | --- | --- | --- |
 | Must | FR-01, FR-02, FR-03, FR-04, FR-05, FR-07, FR-17, NFR-02, NFR-03 | Without them a guest cannot book safely and the hotel cannot run the front desk; double booking is the problem the project exists to remove |
 | Should | FR-06, FR-08, FR-10, FR-11, FR-16, FR-18, NFR-01, NFR-04, NFR-05 | Survey pain points: guests want to see availability and others' experience before paying; staff need statistics; foreign guests need EN |
-| Could | FR-09, FR-12, FR-13, FR-14, FR-15, NFR-06, NFR-07, NFR-08 | Raise conversion and show where the assistant fails, but the hotel works without them |
+| Could | FR-09, FR-12, FR-13, FR-14, FR-15, FR-19, NFR-06, NFR-07, NFR-08 | Raise conversion and show where the assistant fails, but the hotel works without them |
 | Won't (this release) | Multi-hotel, Booking.com sync | Need more time than Week 15 allows; recorded as next steps |
 
 **Rule for new requests.** A new idea enters as Could unless it fixes a defect in a Must, or user evidence (survey, 👎 answers) shows it blocks booking. The analyst decides with the team at the weekly status check.
@@ -221,6 +222,8 @@ A requirement is accepted when every scenario below holds on the demo data in al
 | FR-13 | The hotel listed places nearby | A guest asks where to eat | Only listed places are named, with walking time; with no match the assistant says it does not know |
 | FR-14 / FR-15 | A guest rated an answer 👎 | The admin opens AI assistant statistics | The answer and its question appear under answers rated 👎; no account or IP is shown |
 | NFR-02 | 5 wrong passwords in a row | A 6th login attempt | The account is locked for 15 minutes; the owner sees a notice after the next login |
+| FR-19 | A guest books 7 nights and enters STUDENT10 | She opens checkout | The price before discount, each discount line (10% for 7 nights, 10% for the code) and the new total are shown before payment; the receipt shows the same lines |
+| FR-19 | A code that is expired, used up, switched off or already used by this guest | She applies it and pays | The reason is shown and nothing is saved; the booking is never discounted by more than 50% |
 | NFR-05 | Guest A is logged in | She requests guest or payment lists | She gets only her own rows; a visitor gets none |
 
 ## Acceptance tests
@@ -229,9 +232,9 @@ All automated suites pass on the current main branch; the December features are 
 
 | Suite | Tests | Result | Where |
 | --- | --- | --- | --- |
-| Backend unit and API tests (Django) | 208 | 208 pass | `backend/booking/test_*.py` |
-| Website tests (Playwright) | 42 (UI-01 … UI-42) | 42 pass (Week 13) | `testing/run-ui-tests.cjs` |
-| Database tests (MySQL) | 27 (DB-01 … DB-27) | 27 pass | `testing/database-tests.sql` |
+| Backend unit and API tests (Django) | 222 | 222 pass | `backend/booking/test_*.py` |
+| Website tests (Playwright) | 48 (UI-01 … UI-48) | 48 pass (Week 14) | `testing/run-ui-tests.cjs` |
+| Database tests (MySQL) | 32 (DB-01 … DB-32) | 32 pass | `testing/database-tests.sql` |
 | API checks (curl) | 5 (API-01 … API-05) | 5 pass | `testing/api-checks.sh` |
 
 ### Traceability: requirement → test
@@ -255,6 +258,7 @@ All automated suites pass on the current main branch; the December features are 
 | FR-16 | Staff statistics checked by hand with demo data | Pass (checked in the browser) |
 | FR-17 | UI-26; test_admin | Pass |
 | FR-18 | test_photos (profile photo); test_frontend_api: profile and password change | Pass |
+| FR-19 | test_promo (14 tests); UI-43 … UI-48; DB-28 … DB-32 | Pass |
 | NFR-02 | UI-27 … UI-42; test_login_lock, test_security_notice | Pass |
 | NFR-05 | API-01 … API-03; test_privacy_and_phone | Pass |
 
@@ -285,7 +289,7 @@ With the system built, most risks are closed; the ones left open are watched unt
 | ID | Risk | Likelihood | Impact | Decision | Response | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R-11 | Demo fails on the defence day (wrong port, old server still running, missing AI key, scripts not run) | Medium | High | Mitigate | Rehearse from a clean clone using the run steps in the README; screenshots as a fallback | PM / analyst | Open |
-| R-02 | A commit breaks main | Medium | High | Mitigate | Changes only through pull requests (PR #1 … #4); all backend tests run before every merge | Team | Mitigated |
+| R-02 | A commit breaks main | Medium | High | Mitigate | Feature work through pull requests (PR #1 … #8); the full backend suite (222 tests) passes on main | Team | Mitigated |
 | R-03 | The AI assistant gives a wrong or invented answer | Medium | Medium | Mitigate | Read-only tools, facts only from the database and the hotel's lists (17 nearby places), 👎 answers reviewed weekly | PM / analyst | Mitigated |
 | R-05 | Account takeover, especially an admin account | Low | High | Mitigate | Hashed passwords, lock after 5 tries, rate limits, failed-login notice | Security | Mitigated |
 | R-07 | Personal data typed into the AI chat is kept too long | Medium | Medium | Mitigate | No account or IP stored; `prune_assistant_log --days 180` monthly | Backend | Mitigated |
