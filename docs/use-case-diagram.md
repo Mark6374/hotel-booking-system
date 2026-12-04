@@ -36,6 +36,8 @@ flowchart LR
         UC19([Ask the AI assistant, also by voice])
         UC20([View AI assistant statistics])
         UC21([Manage places near the hotel])
+        UC22([Use a promo code])
+        UC23([Manage promo codes])
     end
 
     Visitor --- UC1
@@ -59,6 +61,8 @@ flowchart LR
     Admin --- UC21
     Guest --- UC18
     Visitor --- UC19
+    Guest --- UC22
+    Admin --- UC23
 
     UC5 --- Bank
     UC4 --- Mail
@@ -68,7 +72,7 @@ flowchart LR
 
 **Inheritance of actors:** a Guest can do everything a Visitor can; Staff can do everything a Guest can; Admin can do everything Staff can.
 
-**Includes:** *Book rooms and pay* includes *Search free rooms*; *Write a room review* (with up to 3 photos) is possible only after a completed stay. A visitor can save favourites in the browser; after login they move to the account.
+**Includes:** *Book rooms and pay* includes *Search free rooms*; *Use a promo code* is an optional step of *Book rooms and pay* (10% off from 7 nights is applied without a code); *Write a room review* (with up to 3 photos) is possible only after a completed stay. A visitor can save favourites in the browser; after login they move to the account.
 
 ## Use case → requirement
 
@@ -90,3 +94,5 @@ flowchart LR
 | UC19 Ask the AI assistant, also by voice | Visitor | FR-11, FR-12, FR-14 |
 | UC20 View AI assistant statistics | Admin | FR-15 |
 | UC21 Manage places near the hotel | Admin | FR-13 |
+| UC22 Use a promo code | Guest | FR-19 |
+| UC23 Manage promo codes | Admin | FR-19 |

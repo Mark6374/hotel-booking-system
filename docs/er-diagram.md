@@ -22,6 +22,8 @@ erDiagram
     ROOM_REVIEW ||--o{ REVIEW_PHOTO : has
     GUEST ||--o{ FAVORITE_ROOM_TYPE : saves
     ROOM_TYPE ||--o{ FAVORITE_ROOM_TYPE : "is saved in"
+    BOOKING ||--o| BOOKING_DISCOUNT : gets
+    PROMO_CODE ||--o{ BOOKING_DISCOUNT : "is used in"
 
     GUEST {
         int guest_id PK
@@ -131,6 +133,22 @@ erDiagram
         tinyint rating "1 | -1 | NULL"
         datetime rated_at
     }
+    PROMO_CODE {
+        int promo_id PK
+        varchar code UK "A-Z and 0-9, 3-20 chars"
+        int percent "1-50"
+        date valid_until "NULL = no end date"
+        int max_uses "NULL = no limit"
+        tinyint is_active
+    }
+    BOOKING_DISCOUNT {
+        int booking_id PK,FK
+        decimal list_total "price before discount"
+        int long_stay_percent "0 | 10"
+        int promo_id FK "NULL = no code"
+        int promo_percent "0-50"
+        decimal discount_amount "at most half of list_total"
+    }
     NEARBY_PLACE {
         int place_id PK
         varchar name
@@ -157,6 +175,7 @@ erDiagram
 | FAVORITE_ROOM_TYPE | Room types a guest saved | FR-09 |
 | CHAT_CONVERSATION, CHAT_MESSAGE | Support chat between a guest and staff | FR-10 |
 | ASSISTANT_ANSWER, NEARBY_PLACE | Anonymous AI assistant log with ratings; places near the hotel kept by the admin | FR-13 … FR-15 |
+| PROMO_CODE, BOOKING_DISCOUNT | Promo codes with percent, end date and use limit; the discount given on a booking (7+ nights and/or a code) | FR-19 |
 
 ## Main rules in the database
 
@@ -165,3 +184,4 @@ erDiagram
 - Foreign keys use `ON DELETE RESTRICT`: a guest or room with bookings cannot be deleted by mistake.
 - `favorite_room_type (guest_id, room_type_id)` is unique: a room type is saved only once per guest.
 - Index `idx_booking_dates (check_in, check_out, status)` speeds up the free-room search.
+- `booking_discount` (`16_promo_codes.sql`): the discount is never more than half of the price (CHECK), a promo code allows 1–50%, and a code that was used cannot be deleted (`ON DELETE RESTRICT`).
