@@ -37,7 +37,7 @@ React 18 + Vite (frontend) · Django 6 + Django REST framework (backend) · MySQ
 **With Docker (one command, nothing else to install):**
 
 ```bash
-cp .env.example .env              # put any password in DB_PASSWORD
+cp .env.example .env              # put any password in DB_PASSWORD (demo passwords are already filled in)
 docker compose up --build         # http://localhost:5173 , Django admin: http://localhost:5173/admin/
 ```
 
@@ -56,7 +56,7 @@ for f in backend/db/0[4-9]_*.sql backend/db/1[0-9]_*.sql; do mysql -u root -p ho
 
 # 2. Backend  (http://127.0.0.1:8000)
 cd backend
-cp .env.example .env              # put your MySQL user / password in .env
+cp .env.example .env              # your MySQL user / password; the demo passwords are already filled in
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_demo        # demo guests, rooms, bookings, payments
@@ -68,9 +68,16 @@ npm install
 npm run dev                       # Vite forwards /api and /ws to the backend
 ```
 
-Demo accounts are created by the seed commands; their logins are listed in [seed/README.md](seed/README.md), [backend/AUTH.md](backend/AUTH.md) and [backend/FRONTEND_API.md](backend/FRONTEND_API.md). They are demo-only passwords for local data.
+Demo accounts are created by the seed commands; their e-mails are listed in [seed/README.md](seed/README.md). Their passwords are not in the code: they come from `DEMO_GUEST_PASSWORD`, `DEMO_STAFF_PASSWORD` and `DEMO_ADMIN_PASSWORD` in `.env` (demo values in `.env.example`; the login page lists the demo accounts).
 
 Django admin uses its own users: `cd backend && python manage.py createsuperuser` (in Docker: `docker compose exec backend python manage.py createsuperuser`).
+
+### Settings and secrets
+
+- No password, API key or secret key is written in the code or committed. Everything secret comes from environment variables.
+- `.env` and `backend/.env` are in `.gitignore` (and `.dockerignore`). The templates `.env.example` (Docker) and `backend/.env.example` (without Docker) list every variable; copy one to `.env`.
+- `DB_PASSWORD` – MySQL; `GROQ_API_KEY` – AI assistant (optional); `DEMO_*_PASSWORD` – passwords of the demo accounts made by the seed; `DJANGO_SECRET_KEY` – required in production (`DJANGO_DEBUG=0`). For local development a random key is made once in `backend/.dev-secret-key` (git-ignored).
+- CI uses random passwords for every run; Docker gets the values from `.env`.
 
 **Tests**
 

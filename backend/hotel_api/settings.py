@@ -26,7 +26,13 @@ DEBUG = env_bool('DJANGO_DEBUG', True)          # True = local development (as b
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
 if DEBUG:
-    SECRET_KEY = SECRET_KEY or 'local-dev-only-not-for-production'
+    if not SECRET_KEY:
+        # local development: a random key, made once and kept in backend/.dev-secret-key (git-ignored)
+        key_file = BASE_DIR / '.dev-secret-key'
+        if not key_file.exists():
+            from django.core.management.utils import get_random_secret_key
+            key_file.write_text(get_random_secret_key())
+        SECRET_KEY = key_file.read_text().strip()
     ALLOWED_HOSTS = ALLOWED_HOSTS or ['*']
 else:
     if len(SECRET_KEY) < 50:

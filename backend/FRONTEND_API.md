@@ -21,8 +21,8 @@ mysql -u root -p < db/12_review_photos.sql    # photos in reviews (REVIEWS_API.m
 mysql -u root -p < db/13_favorites.sql        # favourite rooms (heart)
 mysql -u root -p < db/14_assistant_stats.sql  # AI assistant questions + 👍/👎 (AI_ASSISTANT.md)
 mysql -u root -p < db/15_nearby_places.sql    # places near the hotel for the AI assistant
-python manage.py seed_demo                      # guests, rooms, bookings (password demo12345)
-python manage.py seed_roles                     # admin@junipercourt.example / Admin12345, staff@junipercourt.example / Staff12345
+python manage.py seed_demo                      # guests, rooms, bookings (password: DEMO_GUEST_PASSWORD in .env)
+python manage.py seed_roles                     # admin@ / staff@junipercourt.example (DEMO_ADMIN_PASSWORD / DEMO_STAFF_PASSWORD in .env)
 ```
 
 ## Run

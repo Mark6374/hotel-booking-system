@@ -11,7 +11,7 @@ Then load the demo data:
 python manage.py seed_demo
 ```
 
-The demo guests (`saltanat@gmail.com`, `daniel@example.com`, `mei@example.com`) log in with the password `demo12345`.
+The demo guests (`saltanat@gmail.com`, `daniel@example.com`, `mei@example.com`) log in with the password from `DEMO_GUEST_PASSWORD` in `backend/.env` (see `backend/.env.example`).
 
 ## Endpoints
 

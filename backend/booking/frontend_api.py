@@ -9,6 +9,7 @@ import re
 from decimal import Decimal
 
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.db import transaction
 from rest_framework import serializers, status
 from rest_framework.response import Response
@@ -358,6 +359,12 @@ class ResetDemoView(APIView):
     permission_classes = [IsAdmin]
 
     def post(self, request):
+        try:
+            from .demo_accounts import ENV_VARS, demo_password
+            for role in ENV_VARS:
+                demo_password(role)          # demo passwords come from .env; stop before deleting anything
+        except CommandError as e:
+            return Response({'detail': str(e)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         kept = _registered_accounts()
         call_command('seed_demo')
         call_command('seed_roles')

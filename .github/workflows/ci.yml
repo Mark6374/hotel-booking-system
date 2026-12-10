@@ -52,6 +52,10 @@ jobs:
       DB_PASSWORD: ""
       DB_HOST: 127.0.0.1
       DB_PORT: "3306"
+      # demo account passwords: random for every CI run, no password is written in the repository
+      DEMO_GUEST_PASSWORD: ci-guest-${{ github.run_id }}
+      DEMO_STAFF_PASSWORD: ci-staff-${{ github.run_id }}
+      DEMO_ADMIN_PASSWORD: ci-admin-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -86,7 +90,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Settings for this run
-        run: echo "DB_PASSWORD=ci-$(openssl rand -hex 12)" > .env
+        # the same .env a new team member makes (cp .env.example .env), with random passwords
+        run: |
+          sed -e "s/^DB_PASSWORD=.*/DB_PASSWORD=ci-$(openssl rand -hex 12)/" \
+              -e "s/^\(DEMO_[A-Z]*_PASSWORD\)=.*/\1=ci-$(openssl rand -hex 8)/" .env.example > .env
+          grep -c '^DEMO_' .env
       - name: Build and start
         run: docker compose up --build -d
       - name: Wait for the site and the API

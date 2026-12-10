@@ -101,7 +101,7 @@ export default function LoginPage({ headingRef, notice, onLoggedIn, onGo }) {
         </p>
       </div>
 
-      <aside className="demo-box" aria-labelledby="demo-title">
+      {DEMO_ACCOUNTS.length > 0 && <aside className="demo-box" aria-labelledby="demo-title">
         <h2 id="demo-title">{t('login.demoTitle')}</h2>
         <p className="muted">{t('login.demoText')}</p>
         <ul className="demo-list">
@@ -117,7 +117,7 @@ export default function LoginPage({ headingRef, notice, onLoggedIn, onGo }) {
             </li>
           ))}
         </ul>
-      </aside>
+      </aside>}
     </div>
   );
 }

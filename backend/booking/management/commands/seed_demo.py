@@ -3,11 +3,11 @@ from datetime import date, timedelta
 from django.core.management.base import BaseCommand
 from django.db import connection
 
+from booking.demo_accounts import demo_password
 from booking.models import Booking, BookingRoom, Guest, Payment, Room, RoomType
 from booking.nearby import PLACES_FILE, NearbyPlace, load_places
 from booking.reviews import RoomReview
 
-DEMO_PASSWORD = 'demo12345'  # all demo guests can log in with this
 
 GUESTS = [
     {'guest_id': 1, 'first_name': 'Saltanat', 'last_name': 'Sultanakhmet', 'email': 'saltanat@gmail.com', 'phone': '+7 700 111 2233'},
@@ -78,6 +78,7 @@ class Command(BaseCommand):
     help = 'Wipes and re-inserts the same demo rows the frontend prototype used to seed itself with.'
 
     def handle(self, *args, **options):
+        password = demo_password('guest')   # DEMO_GUEST_PASSWORD in .env; checked before anything is deleted
         with connection.cursor() as cur:
             cur.execute('SET FOREIGN_KEY_CHECKS=0')
             existing = connection.introspection.table_names(cur)
@@ -90,7 +91,7 @@ class Command(BaseCommand):
 
         guests = [Guest(**row) for row in GUESTS]
         for g in guests:
-            g.set_password(DEMO_PASSWORD)
+            g.set_password(password)
         Guest.objects.bulk_create(guests)
         RoomType.objects.bulk_create([RoomType(**row) for row in ROOM_TYPES])
         Room.objects.bulk_create([
@@ -128,4 +129,4 @@ class Command(BaseCommand):
             else:
                 NearbyPlace.objects.bulk_create([NearbyPlace(**row) for row in NEARBY_PLACES])
 
-        self.stdout.write(self.style.SUCCESS('Seeded 3 guests (password: ' + DEMO_PASSWORD + '), 3 room types, 6 rooms, 5 bookings, 5 booking_room lines, 5 payments.'))
+        self.stdout.write(self.style.SUCCESS('Seeded 3 guests (password: DEMO_GUEST_PASSWORD in .env), 3 room types, 6 rooms, 5 bookings, 5 booking_room lines, 5 payments.'))

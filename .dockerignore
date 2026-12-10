@@ -14,3 +14,4 @@ testing/evidence
 *.xlsx
 *.pdf
 *.zip
+backend/.dev-secret-key

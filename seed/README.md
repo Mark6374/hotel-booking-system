@@ -20,10 +20,10 @@ MYSQL_USER=hotel MYSQL_PASSWORD=... bash seed/load_demo_data.sh   # another MySQ
 
 ## Demo logins (local demo data only)
 
-| Role | E-mail | Password |
+| Role | E-mail | Password (from `backend/.env`) |
 | --- | --- | --- |
-| Guest | daniel@example.com | demo12345 |
-| Staff | staff@junipercourt.example | Staff12345 |
-| Admin | admin@junipercourt.example | Admin12345 |
+| Guest | daniel@example.com (also saltanat@gmail.com, mei@example.com) | `DEMO_GUEST_PASSWORD` |
+| Staff | staff@junipercourt.example | `DEMO_STAFF_PASSWORD` |
+| Admin | admin@junipercourt.example | `DEMO_ADMIN_PASSWORD` |
 
-These passwords exist only in the demo data on your own computer. The Django admin panel (`/admin/`) uses its own users: create one with `python manage.py createsuperuser`.
+The passwords are not in the code: the seed commands read them from `backend/.env` (the demo values are in `backend/.env.example`), and stop with a clear message if they are missing. They exist only in the demo data on your own computer; change them before a site is public. The Django admin panel (`/admin/`) uses its own users: create one with `python manage.py createsuperuser`.

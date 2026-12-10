@@ -4,6 +4,10 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY index.html vite.config.js ./
 COPY src ./src
+# demo account passwords from .env (docker-compose.yml build args); empty = no demo accounts on the login page
+ARG DEMO_GUEST_PASSWORD=
+ARG DEMO_STAFF_PASSWORD=
+ARG DEMO_ADMIN_PASSWORD=
 RUN npm run build
 
 FROM nginx:1.27-alpine

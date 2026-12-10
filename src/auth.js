@@ -37,12 +37,14 @@ export function passwordScore(pw) {
   return Math.min(4, Math.floor(s));
 }
 
-/* Created by `manage.py seed_demo` + `manage.py seed_roles`. */
+/* Created by `manage.py seed_demo` + `manage.py seed_roles`. The passwords are not in the code:
+   vite.config.js takes them from DEMO_*_PASSWORD in .env. Without them no demo account is shown. */
+const DEMO_PASSWORDS = typeof __DEMO_PASSWORDS__ === 'undefined' ? {} : __DEMO_PASSWORDS__;
 export const DEMO_ACCOUNTS = [
-  { email: 'admin@junipercourt.example', password: 'Admin12345', role: 'admin' },
-  { email: 'staff@junipercourt.example', password: 'Staff12345', role: 'staff' },
-  { email: 'saltanat@gmail.com', password: 'demo12345', role: 'guest' }
-];
+  { email: 'admin@junipercourt.example', role: 'admin' },
+  { email: 'staff@junipercourt.example', role: 'staff' },
+  { email: 'saltanat@gmail.com', role: 'guest' }
+].filter((a) => DEMO_PASSWORDS[a.role]).map((a) => ({ ...a, password: DEMO_PASSWORDS[a.role] }));
 
 /* ---------- State ---------- */
 

@@ -34,6 +34,9 @@ services:
       DB_PORT: "3306"
       DJANGO_DEBUG: "1"           # local demo; see backend/.env.example for production settings
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      DEMO_GUEST_PASSWORD: ${DEMO_GUEST_PASSWORD:?copy .env.example to .env}
+      DEMO_STAFF_PASSWORD: ${DEMO_STAFF_PASSWORD:?copy .env.example to .env}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?copy .env.example to .env}
     depends_on:
       db:
         condition: service_healthy
@@ -46,6 +49,10 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.frontend
+      args:                       # shown on the login page as demo accounts
+        DEMO_GUEST_PASSWORD: ${DEMO_GUEST_PASSWORD:-}
+        DEMO_STAFF_PASSWORD: ${DEMO_STAFF_PASSWORD:-}
+        DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
     depends_on:
       - backend
     ports:

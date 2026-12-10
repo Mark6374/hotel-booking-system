@@ -31,7 +31,7 @@ python manage.py seed_demo                     # also adds one demo review (room
 
 **To try the write flow:**
 1. Log in as staff, then check in and check out Saltanat's booking 1 (room 101).
-2. Log in as `saltanat@gmail.com` / `demo12345`.
+2. Log in as `saltanat@gmail.com` (password: `DEMO_GUEST_PASSWORD` from `backend/.env`).
 3. Review room 101.
 
 ## Endpoints

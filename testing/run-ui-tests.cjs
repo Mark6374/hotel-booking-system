@@ -30,11 +30,28 @@ const API = BASE_URL + 'api';
 const SHOTS = path.join(__dirname, 'screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
+// Demo passwords are not in the code: DEMO_*_PASSWORD from the environment,
+// backend/.env or the root .env (the same values the seed commands used).
+function readEnvFile(file) {
+  try {
+    return Object.fromEntries(fs.readFileSync(file, 'utf8').split('\n')
+      .map((l) => l.replace(/\s+#.*$/, '').match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/))
+      .filter(Boolean).map((m) => [m[1], m[2]]));
+  } catch { return {}; }
+}
+const ROOT = path.join(__dirname, '..');
+const ENV = { ...readEnvFile(path.join(ROOT, '.env')), ...readEnvFile(path.join(ROOT, 'backend', '.env')), ...process.env };
+function demoPassword(role) {
+  const name = 'DEMO_' + role.toUpperCase() + '_PASSWORD';
+  if (!ENV[name]) { console.error(name + ' is not set: copy backend/.env.example to backend/.env'); process.exit(2); }
+  return ENV[name];
+}
+const GUEST_PW = demoPassword('guest');
 const ACCOUNTS = {
-  admin: { email: 'admin@junipercourt.example', password: 'Admin12345' },
-  staff: { email: 'staff@junipercourt.example', password: 'Staff12345' },
-  amina: { email: 'saltanat@gmail.com', password: 'demo12345' },
-  daniel: { email: 'daniel@example.com', password: 'demo12345' },
+  admin: { email: 'admin@junipercourt.example', password: demoPassword('admin') },
+  staff: { email: 'staff@junipercourt.example', password: demoPassword('staff') },
+  amina: { email: 'saltanat@gmail.com', password: GUEST_PW },
+  daniel: { email: 'daniel@example.com', password: GUEST_PW },
 };
 const TOKEN_KEY = 'juniper-court-token-v2';
 
@@ -292,7 +309,7 @@ const TESTS = [
   ['UI-14', 'Log in and see my bookings', null, async (page) => {
     await go(page, 'login');
     await page.fill('#login-email', 'saltanat@gmail.com');
-    await page.fill('#login-password', 'demo12345');
+    await page.fill('#login-password', GUEST_PW);
     await page.locator('form.auth-form').getByRole('button', { name: 'Log in' }).click();
     await page.waitForFunction(() => /Saltanat/.test(document.querySelector('main h1')?.textContent || ''));
     const refs = (await page.$$eval('.booking-card .ref', (e) => e.map((x) => x.textContent))).sort().join(',');
@@ -307,7 +324,7 @@ const TESTS = [
     const notice = clean(await page.textContent('main .note'));
     await t.shot();
     await page.fill('#login-email', 'saltanat@gmail.com');
-    await page.fill('#login-password', 'demo12345');
+    await page.fill('#login-password', GUEST_PW);
     await page.locator('form.auth-form').getByRole('button', { name: 'Log in' }).click();
     await page.waitForSelector('#card');
     const sum = clean(await page.textContent('.summary'));

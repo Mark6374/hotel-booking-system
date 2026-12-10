@@ -168,6 +168,24 @@ class FrontendApiTests(TransactionTestCase):
         bad = self.api().post('/api/auth/password-reset/confirm/', {'token': 'junk', 'new_password': 'NewPass123'}, format='json')
         self.assertEqual(bad.status_code, 400)
 
+    def test_demo_passwords_come_only_from_the_environment(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        from .demo_accounts import demo_password
+        admin = self._guest('boss@example.com', 'admin')
+        count = Guest.objects.count()
+        with mock.patch.dict('os.environ', {'DEMO_GUEST_PASSWORD': '', 'DEMO_STAFF_PASSWORD': '', 'DEMO_ADMIN_PASSWORD': ''}):
+            with self.assertRaisesMessage(CommandError, 'DEMO_GUEST_PASSWORD is not set'):
+                demo_password('guest')
+            with self.assertRaises(CommandError):
+                call_command('seed_roles')
+            r = self.api(admin).post('/api/admin/reset-demo/')
+            self.assertEqual(r.status_code, 503)
+            self.assertIn('DEMO_', r.data['detail'])
+        self.assertEqual(Guest.objects.count(), count)   # nothing was deleted
+        with mock.patch.dict('os.environ', {'DEMO_ADMIN_PASSWORD': 'from-env-1'}):
+            self.assertEqual(demo_password('admin'), 'from-env-1')
+
     def test_reset_demo_keeps_registered_accounts(self):
         from .frontend_api import _registered_accounts, _restore_accounts
         user = self._guest('real.person@example.com', 'staff')
